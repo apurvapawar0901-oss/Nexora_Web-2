@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import flashes %}
+{% block title %}Contact — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Start your project with {{ SITE_NAME }}. Tell us about your website, brand or growth goals.{% endblock %}
+{% block cta %}{% endblock %}
+{% block content %}
+<section class="cta" style="background-image:url('{{ url_for('static', filename='img/work/band-contact.jpg') }}');padding-top:clamp(150px,18vw,230px)">
+  <h1 style="font-size:clamp(2.6rem,7vw,5.6rem)">{{ site.cta_title }}</h1>
+  <p style="margin-top:1rem;opacity:.95">Tell us what you’re building. We usually reply within one working day.</p>
+</section>
+
+<section class="section" id="form"><div class="wrap contact-grid">
+  <div id="formbox">
+    {{ flashes() }}
+    <form id="contactForm" method="post" action="{{ url_for('contact_post') }}" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <input type="hidden" name="ts" value="{{ ts }}">
+      <input type="hidden" name="offer_slug" value="{{ request.args.get('offer', '') }}">
+      <input type="hidden" name="campaign_slug" value="{{ request.args.get('campaign', '') }}">
+      {% if request.args.get('offer') %}
+      <div class="alert ok" style="margin-bottom:1rem">Enquiring about offer: <strong>{{ request.args.get('service') or request.args.get('offer') }}</strong></div>
+      {% endif %}
+      <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="two">
+        <label class="field"><span>Your name *</span><input name="name" required maxlength="80" autocomplete="name"></label>
+        <label class="field"><span>Business name</span><input name="business_name" maxlength="120" autocomplete="organization"></label>
+      </div>
+      <div class="two">
+        <label class="field"><span>E-mail *</span><input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+        <label class="field"><span>Phone / WhatsApp</span><input name="phone" type="tel" maxlength="30" autocomplete="tel"></label>
+        <label class="field"><span>I need help with</span>
+          <select name="service"><option value="">Choose a service</option>
+          {% for s in services %}<option {% if s.title == pre_service %}selected{% endif %}>{{ s.title }}</option>{% endfor %}<option>Something else</option></select></label>
+      </div>
+      <label class="field"><span>Budget</span>
+        <select name="budget"><option value="">Select a range</option>{% for b in budgets %}<option>{{ b }}</option>{% endfor %}</select></label>
+      <label class="field"><span>About your project *</span><textarea name="message" required maxlength="3000" placeholder="What are you building, and what would a great result look like?"></textarea></label>
+      <div id="formAlert" role="alert"></div>
+      <button class="btn btn--grad" type="submit">Send message</button>
+      <p class="form-note">We only use your details to reply to you.</p>
+    </form>
+  </div>
+  <aside class="info" aria-label="Contact details">
+    {% if site.email %}<div class="line">{{ icon('envelope') }}<div><h3>E-mail</h3><a href="mailto:{{ site.email }}">{{ site.email }}</a></div></div>{% endif %}
+    {% if site.phone %}<div class="line">{{ icon('telephone') }}<div><h3>Phone</h3><a href="tel:{{ site.phone|replace(' ','') }}">{{ site.phone }}</a></div></div>{% endif %}
+    {% if wa %}<div class="line">{{ icon('whatsapp') }}<div><h3>WhatsApp</h3><a href="{{ wa_link('Hi NEXORA WEB, I would like to talk about a project.') }}" target="_blank" rel="noopener">Chat with us</a></div></div>{% endif %}
+    {% if site.address %}<div class="line">{{ icon('geo-alt') }}<div><h3>Studio</h3>{{ site.address }}</div></div>{% endif %}
+    {% if site.hours %}<div class="line">{{ icon('clock') }}<div><h3>Hours</h3>{{ site.hours }}</div></div>{% endif %}
+    {% if site.booking_link %}<a class="btn btn--ghost" href="{{ site.booking_link }}" target="_blank" rel="noopener">Book a free 15-minute call</a>{% endif %}
+    {% if site.map_embed %}<div class="map"><iframe src="{{ site.map_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe></div>{% endif %}
+  </aside>
+</div></section>
+<template id="sentTpl"><div class="sent" role="status"><div class="seal"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""></div>
+  <h2>Message sent</h2><p data-msg></p><div class="row"><a class="btn btn--ghost" href="{{ url_for('work') }}">See our work</a><a class="btn" data-wa target="_blank" rel="noopener" hidden>Continue on WhatsApp</a></div></div></template>
+{% endblock %}

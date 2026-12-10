@@ -1,0 +1,30 @@
+{% macro pcard(p, kind='wide', caption=True) %}
+<a class="pcard pcard--{{ kind }}" href="{{ url_for('project_detail', slug=p.slug) }}">
+  <span class="pcard-img">{% if p.cover %}<img {% if kind == 'tall' and p.cover.startswith('img/work/') %}class="focus-right" {% endif %}src="{{ p.cover|img }}" alt="{{ p.title }} — {{ p.category }} project" loading="lazy">{% else %}<span class="ph"></span>{% endif %}</span>
+  {% if caption %}<span class="pcard-t">{{ p.title }}</span>
+  <span class="pcard-c">{{ 'Concept project · ' if p.sample else '' }}{{ p.category }}</span>{% endif %}
+</a>
+{% endmacro %}
+
+{% macro blob(name, style, depth=0, cls='') %}
+<div class="blob {{ cls }}" style="{{ style }}" data-depth="{{ depth }}"><img src="{{ url_for('static', filename='img/blobs/' ~ name ~ '.png') }}" alt=""></div>
+{% endmacro %}
+
+{% macro flashes() %}
+{% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="alert {{ cat }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}
+{% endmacro %}
+
+{% macro post_card(p) %}
+{% set blobs = ['clover','star','puff','pebble','drop','squiggle'] %}
+<a class="post" href="{{ url_for('post_detail', slug=p.slug) }}">
+  <span class="post-art">
+    {% if p.cover %}<img class="cv" src="{{ p.cover|img }}" alt="" loading="lazy">{% else %}
+    <img class="blob-art" src="{{ url_for('static', filename='img/blobs/' ~ blobs[p.id % 6] ~ '.png') }}" alt="" loading="lazy">
+    <img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="" style="position:absolute;left:8%;bottom:10%;height:42%;width:auto;opacity:.9">{% endif %}
+    {% if p.tag %}<span class="tagname">{{ p.tag }}</span>{% endif %}
+  </span>
+  <h3>{{ p.title }}</h3>
+  <p>{{ p.excerpt }}</p>
+  <time datetime="{{ p.created_at[:10] }}">{{ p.created_at|pretty_date }}</time>
+</a>
+{% endmacro %}

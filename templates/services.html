@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% from 'partials/offer_components.html' import render_offer_strip %}
+{% block title %}Services — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Website design, web apps, branding, SEO, e-commerce and care plans from {{ SITE_NAME }}.{% endblock %}
+{% block content %}
+<section class="phead"><div class="wrap"><h1>Services</h1><p>Websites, branding and growth — everything a business needs to look sharp and be found online.</p></div></section>
+{{ render_offer_strip() }}
+<section class="section"><div class="wrap">
+  <div class="svc-list">
+  {% for s in services %}
+    <article class="svc">
+      <h3><a href="{{ url_for('service_detail', slug=s.slug) }}">{{ s.title }}</a></h3>
+      <p>{{ s.summary or s.tagline }}</p>
+      <a class="go" href="{{ url_for('service_detail', slug=s.slug) }}" aria-label="Read about {{ s.title }}">{{ icon('arrow-right') }}</a>
+    </article>
+  {% else %}<p class="empty">Add services from the admin panel.</p>{% endfor %}
+  </div>
+</div></section>
+{% endblock %}

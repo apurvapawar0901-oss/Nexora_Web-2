@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% block title %}Share feedback — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Share feedback about the {{ SITE_NAME }} website or your project enquiry.{% endblock %}
+{% block content %}
+<section class="phead">
+  <div class="wrap">
+    <h1>Share your feedback</h1>
+    <p>Your thoughts help us make the experience clearer and more useful.</p>
+  </div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="feedback-page-card">
+      <p>Tell us how the website worked for you. Please don’t include passwords or other sensitive information.</p>
+      {% if request.args.get('status') == 'sent' %}<p class="feedback-confirm" role="status">Thanks — your feedback has been sent to Nexora.</p>{% elif request.args.get('status') == 'error' %}<p class="feedback-confirm" role="alert">We couldn’t submit that feedback. Please check your rating and message, then try again.</p>{% endif %}
+      <form class="feedback-form" id="feedbackForm" method="post" action="{{ url_for('feedback_post') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <label for="feedbackRating">How was your experience?</label>
+        <select id="feedbackRating" name="rating" required><option value="">Choose a rating</option><option value="5">★★★★★ — Great</option><option value="4">★★★★ — Good</option><option value="3">★★★ — Okay</option><option value="2">★★ — Needs work</option><option value="1">★ — Not good</option></select>
+        <label for="feedbackCategory">What is this about?</label>
+        <select id="feedbackCategory" name="category" required><option value="Site feedback">Site feedback</option><option value="Project question">Project question</option><option value="Other">Other</option></select>
+        <label for="feedbackMessage">Your feedback</label>
+        <textarea id="feedbackMessage" name="message" rows="5" maxlength="1200" minlength="4" placeholder="Tell us what worked or what could be better…" required></textarea>
+        <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
+        <button class="feedback-submit" type="submit">Send feedback</button>
+        <p class="feedback-status" id="feedbackStatus" aria-live="polite"></p>
+      </form>
+      <p><a href="{{ url_for('contact') }}">Need help with a project? Contact us.</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

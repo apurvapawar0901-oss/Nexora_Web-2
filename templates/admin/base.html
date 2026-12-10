@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block title %}Admin{% endblock %} — {{ SITE_NAME }}</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo/favicon-32.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v=4) }}">
+</head><body>
+<div class="admin-mobile-bar">
+  <a class="brand" href="{{ url_for('admin_dashboard') }}"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""><img src="{{ url_for('static', filename='img/logo/logo-wordmark.png') }}" alt="{{ SITE_NAME }}"></a>
+  <button class="btn sm" id="adminMenuBtn" type="button" aria-expanded="false" aria-controls="adminSidebar">{{ icon('list') }} Menu</button>
+</div>
+<div class="admin-backdrop" id="adminBackdrop" hidden></div>
+<div class="shell">
+  <aside class="side" id="adminSidebar">
+    <a class="brand" href="{{ url_for('admin_dashboard') }}"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""><img src="{{ url_for('static', filename='img/logo/logo-wordmark.png') }}" alt="{{ SITE_NAME }}"></a>
+    {% set ep = request.endpoint %}{% set key = request.view_args.get('key') if request.view_args else None %}
+    <span class="side-label">Overview</span>
+    <a href="{{ url_for('admin_dashboard') }}" {% if ep=='admin_dashboard' %}aria-current="page"{% endif %}>{{ icon('grid') }} Dashboard</a>
+    <a href="{{ url_for('admin_messages') }}" {% if ep in ('admin_messages','admin_message') %}aria-current="page"{% endif %}>{{ icon('inbox') }} Messages
+      {% set u = unread_count() %}{% if u %}<span class="badge">{{ u }}</span>{% endif %}</a>
+    <a href="{{ url_for('admin_feedback') }}" {% if ep=='admin_feedback' %}aria-current="page"{% endif %}>{{ icon('chat') }} Feedback</a>
+    <span class="side-label">Content</span>
+    <a href="{{ url_for('admin_list', key='team') }}" {% if key=='team' %}aria-current="page"{% endif %}>{{ icon('people') }} Team</a>
+    <a href="{{ url_for('admin_list', key='projects') }}" {% if key=='projects' %}aria-current="page"{% endif %}>{{ icon('briefcase') }} Projects</a>
+    <a href="{{ url_for('admin_list', key='services') }}" {% if key=='services' %}aria-current="page"{% endif %}>{{ icon('star') }} Services</a>
+    <a href="{{ url_for('admin_list', key='pricing') }}" {% if key=='pricing' %}aria-current="page"{% endif %}>{{ icon('tag') }} Pricing</a>
+    <a href="{{ url_for('admin_list', key='faqs') }}" {% if key=='faqs' %}aria-current="page"{% endif %}>{{ icon('chat') }} FAQ</a>
+    <a href="{{ url_for('admin_list', key='posts') }}" {% if key=='posts' %}aria-current="page"{% endif %}>{{ icon('file-earmark-text') }} Journal</a>
+    <a href="{{ url_for('admin_list', key='clients') }}" {% if key=='clients' %}aria-current="page"{% endif %}>{{ icon('people') }} Clients</a>
+    <a href="{{ url_for('admin_media') }}" {% if ep=='admin_media' %}aria-current="page"{% endif %}>{{ icon('image') }} Media Library</a>
+    <hr>
+    <span class="side-label">Campaign Management</span>
+    <a href="{{ url_for('admin_campaigns') }}" {% if ep in ('admin_campaigns','admin_campaign_theme') %}aria-current="page"{% endif %}>{{ icon('star') }} Campaign Studio</a>
+    <a href="{{ url_for('admin_offers') }}" {% if ep in ('admin_offers','admin_offer_edit') %}aria-current="page"{% endif %}>{{ icon('tag') }} Offer Manager</a>
+    <a href="{{ url_for('admin_page_builder') }}" {% if ep=='admin_page_builder' %}aria-current="page"{% endif %}>{{ icon('file-earmark-text') }} Offer Page Builder</a>
+    <hr>
+    <span class="side-label">AI Management</span>
+    <a href="{{ url_for('admin_nexora_ai') }}" {% if ep=='admin_nexora_ai' %}aria-current="page"{% endif %}>{{ icon('grid') }} NEXORA AI</a>
+    <a href="{{ url_for('admin_history') }}" {% if ep=='admin_history' %}aria-current="page"{% endif %}>{{ icon('link-45deg') }} AI Activity History</a>
+    <hr>
+    <span class="side-label">System</span>
+    <a href="{{ url_for('admin_chatbot') }}" {% if ep=='admin_chatbot' %}aria-current="page"{% endif %}>{{ icon('chat') }} Existing AI Chatbot</a>
+    <a href="{{ url_for('admin_settings') }}" {% if ep=='admin_settings' %}aria-current="page"{% endif %}>{{ icon('gear') }} Settings &amp; contact</a>
+    <a href="{{ url_for('admin_security') }}" {% if ep=='admin_security' %}aria-current="page"{% endif %}>{{ icon('link-45deg') }} Security</a>
+    <a href="{{ url_for('admin_backup') }}">{{ icon('download') }} Database Backup</a>
+    <a class="push" href="{{ url_for('home') }}" target="_blank">{{ icon('box-arrow-up-right') }} View website</a>
+    <form method="post" action="{{ url_for('admin_logout') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="lnk" type="submit">{{ icon('box-arrow-right') }} Log out</button></form>
+  </aside>
+  <main class="main">
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="alert {{ cat }}" role="status">{{ m }}</div>{% endfor %}{% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('[data-confirm]').forEach(function(f){
+    f.addEventListener('submit',function(e){if(!confirm(f.dataset.confirm))e.preventDefault();});
+  });
+  var btn=document.getElementById('adminMenuBtn'),side=document.getElementById('adminSidebar'),bd=document.getElementById('adminBackdrop');
+  function toggleSide(open){
+    if(!side)return;
+    side.classList.toggle('is-open',open);
+    if(bd)bd.hidden=!open;
+    if(btn)btn.setAttribute('aria-expanded',String(open));
+  }
+  if(btn)btn.addEventListener('click',function(){toggleSide(!side.classList.contains('is-open'));});
+  if(bd)bd.addEventListener('click',function(){toggleSide(false);});
+  document.querySelectorAll('[data-countup]').forEach(function(el){
+    var target=parseInt(el.textContent,10);
+    if(isNaN(target)||target<=0)return;
+    var start=0,dur=450,t0=performance.now();
+    function step(now){
+      var p=Math.min(1,(now-t0)/dur);
+      el.textContent=Math.round(start+(target-start)*(1-Math.pow(1-p,3)));
+      if(p<1)requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  });
+  var search=document.getElementById('adminTableSearch');
+  if(search){
+    var rows=document.querySelectorAll('#adminTable tbody tr[data-row]'),cnt=document.getElementById('adminTableCount');
+    search.addEventListener('input',function(){
+      var q=search.value.trim().toLowerCase(),shown=0;
+      rows.forEach(function(r){
+        var ok=!q||r.textContent.toLowerCase().indexOf(q)!==-1;
+        r.hidden=!ok;
+        if(ok)shown++;
+      });
+      if(cnt)cnt.textContent=shown+' item'+(shown===1?'':'s');
+    });
+  }
+})();
+</script>
+</body></html>

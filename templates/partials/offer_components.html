@@ -1,0 +1,75 @@
+{% macro render_offer_cards(offers, title='Seasonal Studio Offers', subtitle='Limited-time packages tailored for this campaign.') %}
+{% if active_campaign and offers %}
+<section class="nx-offers-sec" id="campaign-offers" aria-labelledby="nxOffersTitle">
+  <div class="wrap">
+    <div class="nx-offers-head">
+      <div>
+        <span class="nx-camp-badge">{{ active_campaign.badge_text or active_campaign.name }}</span>
+        <h2 id="nxOffersTitle" style="margin-top:.55rem">{{ title }}</h2>
+        <p style="color:rgba(255,255,255,.74);margin-top:.35rem">{{ subtitle }}</p>
+      </div>
+      {% if active_campaign.show_countdown and active_campaign.countdown_end %}
+      <span class="nx-countdown" data-countdown="{{ active_campaign.countdown_end }}"></span>
+      {% endif %}
+    </div>
+    <div class="nx-offers-grid">
+      {% for o in offers %}
+      <article class="nx-offer-card">
+        {% if o.promo_image %}
+        <img class="nx-offer-img" src="{{ o.promo_image|img }}" alt="{{ o.title }}" loading="lazy">
+        {% endif %}
+        <div class="nx-offer-top">
+          <span class="nx-offer-type">{{ o.offer_type|replace('_', ' ') }}</span>
+          {% if o.discount_badge %}<span class="nx-camp-badge">{{ o.discount_badge }}</span>{% endif %}
+        </div>
+        <h3>{{ o.title }}</h3>
+        {% if o.description %}<p class="nx-offer-desc">{{ o.description }}</p>{% endif %}
+        <div class="nx-offer-pricing">
+          {% if o.is_custom_quote %}
+            <span class="nx-offer-final">Custom Quote</span>
+          {% else %}
+            {% if o.original_price_fmt and o.final_price_fmt and o.original_price_fmt != o.final_price_fmt %}
+              <span class="nx-offer-orig">{{ o.original_price_fmt }}</span>
+            {% endif %}
+            <span class="nx-offer-final">{{ o.final_price_fmt or o.original_price_fmt or 'Custom Quote' }}</span>
+          {% endif %}
+        </div>
+        {% if o.benefits_list %}
+        <ul class="nx-offer-benefits">
+          {% for b in o.benefits_list[:4] %}<li>{{ b }}</li>{% endfor %}
+        </ul>
+        {% endif %}
+        <div class="nx-offer-actions">
+          {% if o.enable_page %}
+          <a class="nx-camp-btn" href="{{ url_for('offer_detail', slug=o.slug) }}">{{ o.cta_text or 'View Offer' }}</a>
+          {% endif %}
+          {% if o.enable_contact %}
+          <a class="btn btn--ghost" href="{{ url_for('contact', offer=o.slug, campaign=active_campaign.slug, service=o.title) }}">Enquire</a>
+          {% endif %}
+          {% if o.enable_whatsapp and wa %}
+          <a class="btn btn--ghost" href="{{ wa_link('Hi NEXORA WEB, I am interested in the ' ~ active_campaign.name ~ ' offer: ' ~ o.title) }}" target="_blank" rel="noopener">WhatsApp</a>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro render_offer_strip() %}
+{% if active_campaign and campaign_offers %}
+{% set lead_offer = campaign_offers[0] %}
+<div class="wrap">
+  <div class="nx-inline-strip">
+    <p><span class="nx-camp-badge" style="margin-right:.55rem">{{ active_campaign.badge_text or active_campaign.name }}</span>
+       <strong>{{ lead_offer.title }}</strong>{% if lead_offer.discount_badge %} · {{ lead_offer.discount_badge }}{% endif %}</p>
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      {% if lead_offer.enable_page %}<a class="nx-camp-btn" href="{{ url_for('offer_detail', slug=lead_offer.slug) }}">View Offer</a>{% endif %}
+      {% if lead_offer.enable_contact %}<a class="btn btn--ghost btn--sm" href="{{ url_for('contact', offer=lead_offer.slug, campaign=active_campaign.slug, service=lead_offer.title) }}">Enquire</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endmacro %}

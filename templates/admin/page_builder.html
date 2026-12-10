@@ -1,0 +1,130 @@
+{% extends 'admin/base.html' %}
+{% block title %}Offer Page Builder{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">VISUAL PAGE BUILDER</span>
+    <h1>Offer Page Builder</h1>
+    <p class="sub" style="margin:0">Assemble safe, structured promotional pages with 15 reusable blocks and desktop/mobile preview.</p>
+  </div>
+</div>
+
+<div class="grid2" style="grid-template-columns:300px 1fr;gap:18px;align-items:start">
+  <div class="card" style="display:grid;gap:1rem">
+    <div>
+      <h3 style="margin-bottom:.6rem">Pages</h3>
+      <div style="display:grid;gap:.4rem">
+        {% for p in pages %}
+        <a class="btn sm {{ 'pri' if current_page and current_page.id == p.id else '' }}" href="{{ url_for('admin_page_builder', page_id=p.id) }}" style="justify-content:space-between">
+          <span>{{ p.title }}</span>
+          <span class="tag">{{ p.status }}</span>
+        </a>
+        {% else %}<p class="sub" style="margin:0">No pages yet.</p>{% endfor %}
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line)">
+    <form method="post" action="{{ url_for('admin_page_create') }}" style="display:grid;gap:.6rem">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <strong style="font-size:.86rem">New Offer Page</strong>
+      <input type="text" name="title" placeholder="Page title (e.g. Diwali Landing)" required style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.55rem .75rem">
+      <select name="offer_id" style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.55rem .75rem">
+        <option value="">Standalone page (/p/slug)</option>
+        {% for o in offers %}<option value="{{ o.id }}">Attach to offer: {{ o.title }}</option>{% endfor %}
+      </select>
+      <button class="btn sm pri" type="submit">Create Page</button>
+    </form>
+  </div>
+
+  <div>
+  {% if current_page %}
+    <div class="card" style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+      <div>
+        <h2>{{ current_page.title }} <span class="tag {{ 'new' if current_page.status=='published' else '' }}">{{ current_page.status }}</span></h2>
+        <small style="color:var(--mut)">Public URL: <code>/p/{{ current_page.slug }}</code></small>
+      </div>
+      <div class="admin-actions">
+        <form method="post" action="{{ url_for('admin_page_status', page_id=current_page.id) }}" style="display:inline-flex;gap:.4rem">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <button class="btn sm" type="submit" name="status" value="draft">Save Draft</button>
+          <button class="btn sm pri" type="submit" name="status" value="published">Publish</button>
+          {% if current_page.status == 'published' %}
+          <button class="btn sm danger" type="submit" name="status" value="draft">Unpublish</button>
+          {% endif %}
+        </form>
+        <button class="btn sm" type="button" id="pbDesktop">Desktop</button>
+        <button class="btn sm" type="button" id="pbMobile">Mobile</button>
+        <a class="btn sm" href="{{ url_for('offer_page_view', slug=current_page.slug) }}" target="_blank">{{ icon('eye') }} Open</a>
+      </div>
+    </div>
+
+    <form class="card" method="post" action="{{ url_for('admin_page_add_section', page_id=current_page.id) }}" style="margin-bottom:16px">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <h3 style="margin-bottom:.75rem">Add Block Section</h3>
+      <div class="grid2">
+        <label class="field"><span>Block Type</span>
+          <select name="block_type">
+            {% for val, lbl in block_types %}<option value="{{ val }}">{{ lbl }}</option>{% endfor %}
+          </select>
+        </label>
+        <label class="field"><span>Background</span>
+          <select name="bg_style"><option value="dark">Dark</option><option value="accent">Campaign Accent</option><option value="card">Card Band</option></select>
+        </label>
+        <label class="field"><span>Spacing</span>
+          <select name="spacing"><option value="normal">Normal</option><option value="compact">Compact</option><option value="spacious">Spacious</option></select>
+        </label>
+        <label class="field"><span>Heading / Title</span><input type="text" name="heading" placeholder="Section heading"></label>
+      </div>
+      <label class="field"><span>Body / Items (one per line for lists or gallery URLs)</span><textarea name="body" rows="3"></textarea></label>
+      <div class="grid2">
+        <label class="field"><span>CTA Text / Badge</span><input type="text" name="cta_text" placeholder="e.g. Claim Offer"></label>
+        <label class="field"><span>CTA URL / Media URL / Countdown ISO</span><input type="text" name="cta_url" placeholder="e.g. /contact or https://..."></label>
+      </div>
+      <button class="btn pri" type="submit">{{ icon('plus-lg') }} Add Section</button>
+    </form>
+
+    <div class="card" style="margin-bottom:16px">
+      <h3 style="margin-bottom:.8rem">Sections ({{ sections|length }})</h3>
+      {% for s in sections %}
+      <div style="border:1px solid var(--line);border-radius:14px;padding:1rem;margin-bottom:.8rem;background:rgba(255,255,255,.02)">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem">
+          <div><span class="tag new">{{ s.block_type }}</span> <strong style="margin-left:.4rem">{{ s.data.get('heading') or 'Untitled' }}</strong> <small style="color:var(--mut)">({{ s.bg_style }} · {{ s.spacing }})</small></div>
+          <div style="display:flex;gap:.35rem;flex-wrap:wrap">
+            <form method="post" action="{{ url_for('admin_page_section_action', sec_id=s.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm" name="act" value="up" type="submit">↑</button><button class="btn sm" name="act" value="down" type="submit">↓</button><button class="btn sm" name="act" value="dup" type="submit">Duplicate</button><button class="btn sm danger" name="act" value="del" type="submit">Remove</button></form>
+          </div>
+        </div>
+        <form method="post" action="{{ url_for('admin_page_section_edit', sec_id=s.id) }}" style="display:grid;gap:.55rem">
+          <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+          <div class="grid2">
+            <input type="text" name="heading" value="{{ s.data.get('heading','') }}" placeholder="Heading" style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem">
+            <select name="bg_style" style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem"><option value="dark" {% if s.bg_style=='dark' %}selected{% endif %}>Dark</option><option value="accent" {% if s.bg_style=='accent' %}selected{% endif %}>Accent</option><option value="card" {% if s.bg_style=='card' %}selected{% endif %}>Card</option></select>
+          </div>
+          <textarea name="body" rows="2" placeholder="Body / items" style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem">{{ s.data.get('body','') or s.data.get('items','') }}</textarea>
+          <div class="grid2">
+            <input type="text" name="cta_text" value="{{ s.data.get('cta_text','') }}" placeholder="CTA text" style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem">
+            <input type="text" name="cta_url" value="{{ s.data.get('cta_url','') or s.data.get('target_date','') or s.data.get('image_url','') or s.data.get('video_url','') }}" placeholder="URL / Media / Date" style="background:#0b0b12;border:1px solid var(--line);border-radius:10px;padding:.45rem .7rem">
+          </div>
+          <div><button class="btn sm pri" type="submit">Update Section</button></div>
+        </form>
+      </div>
+      {% else %}<p class="sub" style="margin:0">No sections yet — add your first block above.</p>{% endfor %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:.7rem">Live Preview Frame</h3>
+      <iframe id="pbFrame" src="{{ url_for('offer_page_view', slug=current_page.slug) }}?preview=1" style="width:100%;height:460px;border:1px solid var(--line);border-radius:14px;background:#000;transition:width .25s"></iframe>
+    </div>
+  {% else %}
+    <div class="card"><p class="sub" style="margin:0">Select or create an Offer Page on the left to start building.</p></div>
+  {% endif %}
+  </div>
+</div>
+<script>
+(function(){
+  var f=document.getElementById('pbFrame'),d=document.getElementById('pbDesktop'),m=document.getElementById('pbMobile');
+  if(f&&d&&m){
+    d.addEventListener('click',function(){f.style.width='100%';});
+    m.addEventListener('click',function(){f.style.width='390px';});
+  }
+})();
+</script>
+{% endblock %}

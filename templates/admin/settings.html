@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% block title %}Settings & contact{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Settings &amp; contact details</h1><p class="sub" style="margin:0">Type your real details here — the website updates instantly. Leave a box empty to hide it.</p></div></div>
+<form method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  {% for group, items in groups.items() %}
+  <div class="card group"><h2>{{ group }}</h2>
+    <div class="{{ 'grid2' if group != 'Website text' else '' }}">
+    {% for f in items %}
+      <label class="field"><span>{{ f.label }}</span>
+        {% if f.long %}<textarea name="{{ f.key }}" rows="3">{{ values.get(f.key, '') }}</textarea>{% else %}<input type="text" name="{{ f.key }}" value="{{ values.get(f.key, '') }}">{% endif %}
+        {% if f.help %}<small>{{ f.help }}</small>{% endif %}</label>
+    {% endfor %}</div></div>
+  {% endfor %}
+  <button class="btn pri" type="submit">Save settings</button>
+</form>
+<form method="post" data-confirm="Forget everything saved here and go back to the values in config.py?" style="margin-top:1.4rem">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input type="hidden" name="reset" value="1">
+  <button class="btn sm" type="submit">Reset to config.py values</button></form>
+{% endblock %}

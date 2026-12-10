@@ -1,0 +1,21 @@
+{% extends 'admin/base.html' %}
+{% block title %}Media Library{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Media Library</h1><p class="sub" style="margin:0">{{ rows|length }} uploaded image{{ 's' if rows|length != 1 }}</p></div></div>
+<form class="card" method="post" enctype="multipart/form-data" style="margin-bottom:18px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Upload image</span><input type="file" name="file" accept="image/png,image/jpeg,image/webp,image/gif" required></label>
+  <label class="field"><span>Alternative text</span><input type="text" name="alt_text" placeholder="Describe the image"></label>
+  <button class="btn pri" type="submit">Upload</button>
+</form>
+<div class="card media-grid">
+  {% for r in rows %}
+  <article class="media-item">
+    <img src="{{ r.path|img }}" alt="{{ r.alt_text or r.filename }}">
+    <p><b>{{ r.filename }}</b></p>
+    <p class="sub">{{ r.path }}</p>
+    <form method="post" action="{{ url_for('admin_media_delete', mid=r.id) }}" data-confirm="Delete this image?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">Delete</button></form>
+  </article>
+  {% else %}<p class="sub">No uploaded media yet.</p>{% endfor %}
+</div>
+{% endblock %}

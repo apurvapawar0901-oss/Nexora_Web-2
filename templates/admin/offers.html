@@ -1,0 +1,53 @@
+{% extends 'admin/base.html' %}
+{% block title %}Offer Manager{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">OFFER MANAGEMENT SYSTEM</span>
+    <h1>Campaign Offers</h1>
+    <p class="sub" style="margin:0">Each campaign has independent offers with validated discounts and 3 customer conversion options.</p>
+  </div>
+  <div class="admin-actions">
+    <form method="get" style="display:flex;gap:.5rem;align-items:center">
+      <select name="campaign_id" onchange="this.form.submit()" style="background:#0b0b12;border:1px solid var(--line);border-radius:99px;padding:.48rem .9rem">
+        <option value="">All Campaigns</option>
+        {% for c in campaigns %}
+        <option value="{{ c.id }}" {% if filter_cid == c.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <a class="btn pri" href="{{ url_for('admin_offer_edit') }}">{{ icon('plus-lg') }} Create Offer</a>
+  </div>
+</div>
+
+<div class="card" style="padding:.4rem">
+  <table>
+    <thead><tr><th>Offer</th><th>Campaign</th><th>Price / Discount</th><th>Conversions</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for o in offers %}
+      <tr>
+        <td><a href="{{ url_for('admin_offer_edit', oid=o.id) }}"><b>{{ o.title }}</b></a><br><small style="color:var(--mut)">/offers/{{ o.slug }} · Priority {{ o.priority }}</small></td>
+        <td>{{ o.campaign_name }}</td>
+        <td>
+          {% if o.is_custom_quote %}Custom Quote
+          {% else %}{{ o.final_price_fmt or o.original_price_fmt or '—' }} {% if o.discount_badge %}<span class="tag new">{{ o.discount_badge }}</span>{% endif %}
+          {% endif %}
+        </td>
+        <td style="font-size:.8rem;color:var(--mut)">
+          {% if o.enable_whatsapp %}WA {% endif %}{% if o.enable_contact %}· Form {% endif %}{% if o.enable_page %}· Page{% endif %}
+        </td>
+        <td><span class="tag {{ 'new' if o.active else '' }}">{{ 'Active' if o.active else 'Disabled' }}</span></td>
+        <td class="act">
+          <a class="btn sm" href="{{ url_for('offer_detail', slug=o.slug) }}" target="_blank">{{ icon('eye') }}</a>
+          <a class="btn sm" href="{{ url_for('admin_offer_edit', oid=o.id) }}">{{ icon('pencil') }}</a>
+          <form method="post" action="{{ url_for('admin_offer_duplicate', oid=o.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm" type="submit">Duplicate</button></form>
+          <form method="post" action="{{ url_for('admin_offer_delete', oid=o.id) }}" data-confirm="Delete this offer?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">{{ icon('trash') }}</button></form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="sub" style="padding:2rem">No offers yet — click “Create Offer” to add your first campaign deal.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

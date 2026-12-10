@@ -1,0 +1,83 @@
+{% extends 'admin/base.html' %}
+{% block title %}Theme Editor — {{ camp.name }}{% endblock %}
+{% block content %}
+<p class="sub"><a href="{{ url_for('admin_campaigns') }}">← Back to Campaign Studio</a></p>
+<div class="top">
+  <div>
+    <span class="admin-kicker">THEME CUSTOMIZATION ENGINE</span>
+    <h1>{{ camp.name }} Theme</h1>
+    <p class="sub" style="margin:0">Customize colors, glow, decoration intensity, typography, and banner position without affecting other campaigns.</p>
+  </div>
+  <div class="admin-actions">
+    <a class="btn" href="{{ url_for('home') }}?preview_campaign={{ camp.slug }}" target="_blank">{{ icon('eye') }} Live Preview</a>
+    <form method="post" action="{{ url_for('admin_campaigns_normal') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn" type="submit">Restore Normal NEXORA</button></form>
+  </div>
+</div>
+
+<form class="card" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="group">
+    <h2>1–7. Campaign Colors</h2>
+    <div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+      <label class="field"><span>Primary Accent</span><input type="color" name="primary_color" value="{{ theme.primary_color }}"></label>
+      <label class="field"><span>Secondary Accent</span><input type="color" name="secondary_color" value="{{ theme.secondary_color }}"></label>
+      <label class="field"><span>Background Accent</span><input type="color" name="bg_accent" value="{{ theme.bg_accent }}"></label>
+      <label class="field"><span>Banner Background</span><input type="color" name="banner_bg" value="{{ theme.banner_bg }}"></label>
+      <label class="field"><span>Banner Text</span><input type="color" name="banner_text_color" value="{{ theme.banner_text_color }}"></label>
+      <label class="field"><span>Button Background</span><input type="color" name="button_bg" value="{{ theme.button_bg }}"></label>
+      <label class="field"><span>Button Text</span><input type="color" name="button_text" value="{{ theme.button_text }}"></label>
+      <label class="field"><span>Badge Background</span><input type="color" name="badge_bg" value="{{ theme.badge_bg }}"></label>
+      <label class="field"><span>Badge Text</span><input type="color" name="badge_text_color" value="{{ theme.badge_text_color }}"></label>
+      <label class="field"><span>Border Color</span><input type="color" name="border_color" value="{{ theme.border_color }}"></label>
+    </div>
+  </div>
+
+  <div class="group">
+    <h2>8–13. Intensity, Animations &amp; Layout</h2>
+    <div class="grid2">
+      <label class="field"><span>Decoration preset</span>
+        <select name="deco_preset">
+          <option value="minimal" {% if theme.get('deco_preset')=='minimal' %}selected{% endif %}>Minimal</option>
+          <option value="balanced" {% if theme.get('deco_preset','balanced')=='balanced' %}selected{% endif %}>Balanced</option>
+          <option value="rich" {% if theme.get('deco_preset')=='rich' %}selected{% endif %}>Rich</option>
+        </select>
+      </label>
+      <label class="field"><span>Glow intensity (0–100)</span><input type="number" name="glow_intensity" min="0" max="100" value="{{ theme.glow_intensity }}"></label>
+      <label class="field"><span>Decoration intensity (0–100)</span><input type="number" name="decoration_intensity" min="0" max="100" value="{{ theme.decoration_intensity }}"></label>
+      <label class="field"><span>Animation speed</span>
+        <select name="animation_speed">
+          <option value="slow" {% if theme.animation_speed=='slow' %}selected{% endif %}>Slow &amp; subtle</option>
+          <option value="normal" {% if theme.animation_speed=='normal' %}selected{% endif %}>Normal</option>
+          <option value="fast" {% if theme.animation_speed=='fast' %}selected{% endif %}>Energetic</option>
+        </select>
+      </label>
+      <label class="field"><span>Typography accent</span>
+        <select name="typo_accent">
+          <option value="Fraunces NX" {% if theme.typo_accent=='Fraunces NX' %}selected{% endif %}>Fraunces NX (Editorial Serif)</option>
+          <option value="Mulish NX" {% if theme.typo_accent=='Mulish NX' %}selected{% endif %}>Mulish NX (Modern Sans)</option>
+        </select>
+      </label>
+      <label class="field"><span>Banner position</span>
+        <select name="banner_position">
+          <option value="top" {% if theme.banner_position=='top' %}selected{% endif %}>Top under navbar</option>
+          <option value="bottom" {% if theme.banner_position=='bottom' %}selected{% endif %}>Floating bottom bar</option>
+        </select>
+      </label>
+    </div>
+    <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:.5rem">
+      <label class="field check" style="margin:0"><input type="checkbox" name="animations_enabled" {% if theme.animations_enabled %}checked{% endif %}><span>Animations</span></label>
+      <label class="field check" style="margin:0"><input type="checkbox" name="bg_effects" {% if theme.bg_effects %}checked{% endif %}><span>Background effects</span></label>
+      <label class="field check" style="margin:0"><input type="checkbox" name="header_effects" {% if theme.get('header_effects', 1) %}checked{% endif %}><span>Header effects</span></label>
+      <label class="field check" style="margin:0"><input type="checkbox" name="hero_effects" {% if theme.get('hero_effects', 1) %}checked{% endif %}><span>Hero effects</span></label>
+      <label class="field check" style="margin:0"><input type="checkbox" name="card_effects" {% if theme.get('card_effects', 1) %}checked{% endif %}><span>Card effects</span></label>
+      <label class="field check" style="margin:0"><input type="checkbox" name="footer_effects" {% if theme.get('footer_effects', 1) %}checked{% endif %}><span>Footer effects</span></label>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem">
+    <button class="btn" type="submit" name="mode" value="draft">Save Draft</button>
+    <button class="btn pri" type="submit" name="mode" value="publish">Publish Changes</button>
+    <button class="btn danger" type="submit" name="mode" value="reset" onclick="return confirm('Reset this campaign theme to defaults?')">Reset Theme</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% if active_campaign %}
+  {% include 'partials/campaign_hanging.html' %}
+  {% if active_campaign.show_decorations and campaign_theme.bg_effects %}
+  <div id="nxSeasonLayer" aria-hidden="true"><canvas id="nxSeasonCanvas"></canvas></div>
+  {% if active_campaign.edition == 'diwali' %}
+    <!-- Royal Diwali Rangoli Corner & Animated Diya SVG -->
+    <svg class="nx-ornament nx-ornament--tl" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="24" cy="24" r="52" stroke="#f2c96d" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+      <circle cx="24" cy="24" r="34" stroke="#f59e0b" stroke-width="1.2" opacity="0.6"/>
+      <path d="M24 0 L30 18 L48 24 L30 30 L24 48 L18 30 L0 24 L18 18 Z" fill="#f2c96d" opacity="0.35"/>
+    </svg>
+    <svg class="nx-ornament nx-ornament--br" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+      <path class="nx-diya-flame" d="M48 16 C55 28 56 38 48 44 C40 38 41 28 48 16 Z" fill="#fbbf24"/>
+      <path d="M26 48 Q48 70 70 48 Q64 66 48 68 Q32 66 26 48 Z" fill="#b45309" stroke="#f2c96d" stroke-width="1.5"/>
+    </svg>
+  {% elif active_campaign.edition == 'christmas' %}
+    <svg class="nx-ornament nx-ornament--tl" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <path d="M50 10 V90 M10 50 H90 M22 22 L78 78 M78 22 L22 78" stroke="#e2e8f0" stroke-width="1.5" opacity="0.45"/>
+      <circle cx="50" cy="50" r="8" stroke="#22c55e" stroke-width="1.5" opacity="0.6"/>
+    </svg>
+  {% elif active_campaign.edition == 'new-year' %}
+    <svg class="nx-ornament nx-ornament--tl" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <path d="M50 12 L55 40 L84 45 L55 50 L50 78 L45 50 L16 45 L45 40 Z" fill="#e8c56b" opacity="0.45"/>
+    </svg>
+  {% endif %}
+  {% endif %}
+
+  {% if active_campaign.show_banner %}
+  <aside class="nx-camp-banner{% if campaign_theme.banner_position == 'bottom' %} nx-camp-banner--floating{% endif %}" aria-label="{{ active_campaign.name }} announcement">
+    {% if active_campaign.edition == 'christmas' and campaign_theme.effects.get('lights', True) %}
+    <div class="nx-xmas-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    {% endif %}
+    <div class="nx-camp-banner-in">
+      <div class="nx-camp-banner-left">
+        {% if active_campaign.badge_text %}
+        <span class="nx-camp-badge">
+          {% if active_campaign.edition == 'diwali' %}<span class="nx-diya-dot" aria-hidden="true"></span>{% endif %}
+          {{ active_campaign.badge_text }}
+        </span>
+        {% endif %}
+        <span class="nx-camp-text">{{ active_campaign.banner_text or active_campaign.headline }}</span>
+      </div>
+      <div class="nx-camp-right">
+        {% if active_campaign.show_countdown and active_campaign.countdown_end %}
+        <span class="nx-countdown" data-countdown="{{ active_campaign.countdown_end }}" aria-label="Offer countdown"></span>
+        {% endif %}
+        {% if active_campaign.cta_text %}
+        <a class="nx-camp-btn" href="{{ active_campaign.cta_url or url_for('pricing') }}">{{ active_campaign.cta_text }} →</a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+  {% endif %}
+{% endif %}

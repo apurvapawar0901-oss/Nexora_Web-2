@@ -1,0 +1,78 @@
+{% extends 'admin/base.html' %}
+{% block title %}Campaign Studio{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">NEXORA CAMPAIGN STUDIO</span>
+    <h1>Seasonal Campaigns</h1>
+    <p class="sub" style="margin:0">Manual ON/OFF control for your 5 predefined seasonal editions. Only one campaign can be active at a time.</p>
+  </div>
+  <div class="admin-actions">
+    <form method="post" action="{{ url_for('admin_campaigns_normal') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <button class="btn {{ 'pri' if not active_camp else '' }}" type="submit">Restore Normal NEXORA Mode</button>
+    </form>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+  <div>
+    <span style="font-size:.78rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mut)">Current Public Mode</span>
+    <h2 style="margin-top:.2rem">{{ active_camp.name if active_camp else 'Normal NEXORA Appearance (No Campaign Active)' }}</h2>
+  </div>
+  <a class="btn sm" href="{{ url_for('home') }}" target="_blank">{{ icon('eye') }} View Live Site</a>
+</div>
+
+<div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(310px,1fr))">
+  {% for c in campaigns %}
+  <div class="card {{ 'stat--accent' if c.is_active else '' }}" style="display:flex;flex-direction:column;gap:.85rem">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem">
+      <div style="display:flex;align-items:center;gap:.55rem">
+        <span style="width:14px;height:14px;border-radius:50%;background:{{ c.primary_color }};border:2px solid {{ c.secondary_color }}"></span>
+        <strong style="font-size:1.15rem">{{ c.name }}</strong>
+      </div>
+      <span class="tag {{ 'new' if c.is_active else '' }}">{{ 'ACTIVE' if c.is_active else 'OFF' }}</span>
+    </div>
+
+    <form method="post" action="{{ url_for('admin_campaign_update', cid=c.id) }}" style="display:grid;gap:.65rem">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="field" style="margin:0"><span>Headline</span><input type="text" name="headline" value="{{ c.headline }}"></label>
+      <label class="field" style="margin:0"><span>Banner text</span><input type="text" name="banner_text" value="{{ c.banner_text }}"></label>
+      <div class="grid2">
+        <label class="field" style="margin:0"><span>Badge</span><input type="text" name="badge_text" value="{{ c.badge_text }}"></label>
+        <label class="field" style="margin:0"><span>CTA text</span><input type="text" name="cta_text" value="{{ c.cta_text }}"></label>
+      </div>
+      <div class="grid2">
+        <label class="field" style="margin:0"><span>CTA URL</span><input type="text" name="cta_url" value="{{ c.cta_url }}"></label>
+        <label class="field" style="margin:0"><span>Countdown end (ISO)</span><input type="text" name="countdown_end" value="{{ c.countdown_end }}" placeholder="2026-11-15T23:59:59"></label>
+      </div>
+      <div style="display:flex;gap:1rem;flex-wrap:wrap;font-size:.84rem">
+        <label><input type="checkbox" name="show_banner" {% if c.show_banner %}checked{% endif %}> Show banner</label>
+        <label><input type="checkbox" name="show_countdown" {% if c.show_countdown %}checked{% endif %}> Countdown</label>
+        <label><input type="checkbox" name="show_decorations" {% if c.show_decorations %}checked{% endif %}> Decorations</label>
+      </div>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.3rem">
+        <button class="btn sm pri" type="submit">Save Copy</button>
+        <a class="btn sm" href="{{ url_for('admin_campaign_theme', cid=c.id) }}">Theme Editor</a>
+        <a class="btn sm" href="{{ url_for('home') }}?preview_campaign={{ c.slug }}" target="_blank">{{ icon('eye') }} Preview</a>
+      </div>
+    </form>
+
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:.75rem;margin-top:auto">
+      {% if c.is_active %}
+      <form method="post" action="{{ url_for('admin_campaigns_normal') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn sm danger" type="submit">Turn OFF</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('admin_campaign_activate', cid=c.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <button class="btn sm pri" type="submit">Activate {{ c.name }}</button>
+      </form>
+      {% endif %}
+      <a class="btn sm" href="{{ url_for('admin_offers', campaign_id=c.id) }}">Offers ({{ c.offer_count }})</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

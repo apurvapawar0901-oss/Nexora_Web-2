@@ -1,0 +1,57 @@
+<section class="social" aria-label="Social media">
+  <h3>Social</h3>
+  <div class="soc">
+    {% for label, url, ic in socials %}<a href="{{ url }}" target="_blank" rel="noopener" aria-label="{{ label }}">{{ icon(ic) }}</a>{% endfor %}
+    {% if wa %}<a href="{{ wa_link() }}" target="_blank" rel="noopener" aria-label="WhatsApp">{{ icon('whatsapp') }}</a>{% endif %}
+  </div>
+</section>
+<footer class="foot">
+  {% if active_campaign and campaign_theme.get('footer_effects', 1) %}
+  <div class="nx-foot-ribbon" aria-hidden="true">
+    <span class="nx-camp-badge">{{ active_campaign.badge_text or active_campaign.name }}</span>
+    <span>{{ active_campaign.subheadline or active_campaign.banner_text }}</span>
+    <a class="nx-camp-btn" href="{{ active_campaign.cta_url or url_for('pricing') }}">{{ active_campaign.cta_text or 'Explore Offers' }} →</a>
+  </div>
+  {% endif %}
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <img src="{{ url_for('static', filename='img/logo/logo-wordmark.png') }}" alt="{{ SITE_NAME }}" width="190" height="25" style="height:25px;width:auto">
+        <p style="margin-top:1rem">{{ TAGLINE }}.</p>
+        <img class="tag" src="{{ url_for('static', filename='img/logo/logo-services.png') }}" alt="Websites, Branding, Growth">
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul>
+          <li><a href="{{ url_for('work') }}">Work</a></li><li><a href="{{ url_for('services') }}">Services</a></li>
+          <li><a href="{{ url_for('about') }}">About</a></li><li><a href="{{ url_for('team') }}">Team</a></li><li><a href="{{ url_for('journal') }}">Journal</a></li>
+          <li><a href="{{ url_for('contact') }}">Contact</a></li><li><a href="{{ url_for('feedback_page') }}">Feedback</a></li><li><a href="{{ url_for('terms_and_conditions') }}">Terms &amp; Conditions</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Services</h4>
+        <ul>{% for s in footer_services %}<li><a href="{{ url_for('service_detail', slug=s.slug) }}">{{ s.title }}</a></li>{% endfor %}</ul>
+      </div>
+      <div>
+        <h4>Say hello</h4>
+        <ul>
+          {% if site.email %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+          {% if site.phone %}<li><a href="tel:{{ site.phone|replace(' ','') }}">{{ site.phone }}</a></li>{% endif %}
+          {% if wa %}<li><a href="{{ wa_link() }}" target="_blank" rel="noopener">WhatsApp</a></li>{% endif %}
+          {% if site.address %}<li>{{ site.address }}</li>{% endif %}
+          {% if site.hours %}<li style="opacity:.7">{{ site.hours }}</li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© {{ year }} {{ SITE_NAME }}. All rights reserved.</span>
+      <nav class="foot-legal" aria-label="Helpful links">
+        <a href="{{ url_for('team') }}">Our team</a>
+        <a href="{{ url_for('feedback_page') }}">Share feedback</a>
+        <a href="{{ url_for('terms_and_conditions') }}">Terms &amp; Conditions</a>
+      </nav>
+      <a href="{{ url_for('admin_login') }}">Admin</a>
+    </div>
+  </div>
+  <div class="foot-mark" aria-hidden="true" data-depth="-0.04"></div>
+</footer>

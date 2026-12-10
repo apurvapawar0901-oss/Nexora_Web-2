@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% from 'partials/offer_blocks.html' import render_builder_section %}
+{% block title %}{{ offer.title }} — {{ SITE_NAME }}{% endblock %}
+{% block desc %}{{ offer.description or (SITE_NAME ~ ' seasonal offer') }}{% endblock %}
+{% block content %}
+<section class="nx-offer-hero">
+  <div class="wrap nx-offer-detail-grid">
+    <div>
+      {% if campaign %}
+      <span class="nx-camp-badge">{{ campaign.badge_text or campaign.name }}</span>
+      {% endif %}
+      {% if offer.discount_badge %}
+      <span class="nx-camp-badge" style="margin-left:.4rem">{{ offer.discount_badge }}</span>
+      {% endif %}
+      <h1 style="font-size:clamp(2.4rem,5vw,4.2rem);margin:.9rem 0 .7rem">{{ offer.title }}</h1>
+      {% if offer.description %}<p style="font-size:1.1rem;color:rgba(255,255,255,.8);max-width:56ch">{{ offer.description }}</p>{% endif %}
+
+      <div class="nx-offer-pricing" style="margin-top:1.4rem;max-width:440px">
+        {% if offer.is_custom_quote %}
+          <span class="nx-offer-final">Custom Quote</span>
+        {% else %}
+          {% if offer.original_price_fmt and offer.final_price_fmt and offer.original_price_fmt != offer.final_price_fmt %}
+            <span class="nx-offer-orig">{{ offer.original_price_fmt }}</span>
+          {% endif %}
+          <span class="nx-offer-final">{{ offer.final_price_fmt or offer.original_price_fmt or 'Custom Quote' }}</span>
+        {% endif %}
+      </div>
+
+      <div class="nx-offer-actions" style="margin-top:1.3rem">
+        {% if offer.enable_contact %}
+        <a class="btn btn--grad" href="{{ url_for('contact', offer=offer.slug, campaign=(campaign.slug if campaign else ''), service=offer.title) }}">{{ offer.cta_text or 'Enquire via Contact Form' }}</a>
+        {% endif %}
+        {% if offer.enable_whatsapp and wa %}
+        <a class="btn btn--ghost" href="{{ wa_link('Hi NEXORA WEB, I want to claim the offer: ' ~ offer.title ~ (' (' ~ campaign.name ~ ')' if campaign else '')) }}" target="_blank" rel="noopener">Enquire on WhatsApp</a>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="background:rgba(255,255,255,.03)">
+      {% if offer.banner_image or offer.promo_image %}
+      <img src="{{ (offer.banner_image or offer.promo_image)|img }}" alt="{{ offer.title }}" style="width:100%;border-radius:16px;margin-bottom:1.1rem">
+      {% endif %}
+      {% if offer.benefits_list %}
+      <h3 style="margin-bottom:.6rem">What’s included</h3>
+      <ul class="nx-offer-benefits">
+        {% for b in offer.benefits_list %}<li>{{ b }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if offer.bonus_list %}
+      <h3 style="margin:1rem 0 .5rem;color:var(--gold)">Free Bonus Services</h3>
+      <ul class="nx-offer-benefits">
+        {% for b in offer.bonus_list %}<li>{{ b }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      {% if offer.terms %}
+      <p style="margin-top:1rem;font-size:.82rem;color:rgba(255,255,255,.58);border-top:1px solid rgba(255,255,255,.08);padding-top:.8rem">
+        <strong>Terms &amp; Conditions:</strong> {{ offer.terms }}
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+{% for sec in builder_sections %}
+  {{ render_builder_section(sec) }}
+{% endfor %}
+{% endblock %}

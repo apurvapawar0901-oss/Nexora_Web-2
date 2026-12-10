@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin login — {{ SITE_NAME }}</title>
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='img/logo/favicon-32.png') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css', v=3) }}">
+</head><body>
+<div class="login">
+  <img class="wm" src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="">
+  <div class="card">
+    <img class="m" src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="{{ SITE_NAME }}">
+    <h1>Admin login</h1><p class="sub">Manage your website, projects and messages.</p>
+    {% with msgs = get_flashed_messages(with_categories=true) %}{% for cat, m in msgs %}<div class="alert {{ cat }}">{{ m }}</div>{% endfor %}{% endwith %}
+    <form method="post"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label class="field"><span>Password</span>
+        <div class="pw-wrap"><input id="loginPw" type="password" name="password" autofocus required autocomplete="current-password"><button class="pw-toggle" type="button" id="pwToggle" aria-label="Show password">Show</button></div>
+      </label>
+      <button class="btn pri" style="width:100%;justify-content:center" type="submit">Log in</button>
+    </form>
+    <p class="sub" style="margin:1.2rem 0 0"><a href="{{ url_for('home') }}">← Back to website</a></p>
+  </div>
+</div>
+<script>
+(function(){var t=document.getElementById('pwToggle'),i=document.getElementById('loginPw');if(t&&i)t.addEventListener('click',function(){var s=i.type==='password';i.type=s?'text':'password';t.textContent=s?'Hide':'Show';});})();
+</script>
+</body></html>

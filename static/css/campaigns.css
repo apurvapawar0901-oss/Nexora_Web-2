@@ -1,0 +1,457 @@
+/* ==========================================================================
+   NEXORA CAMPAIGN STUDIO — Complete Website-Wide 5-Edition Theme System
+   Transforms Background, Header, Hero, Middle Bands, Cards, Buttons,
+   CTA, Footer & Floating Controls while preserving NEXORA's identity.
+   ========================================================================== */
+
+body[data-campaign] {
+  --nx-primary: #e8c56b;
+  --nx-secondary: #7020cb;
+  --nx-bg-accent: #140b24;
+  --nx-banner-bg: #1a102b;
+  --nx-banner-text: #ffffff;
+  --nx-btn-bg: #e8c56b;
+  --nx-btn-text: #090910;
+  --nx-badge-bg: #e8c56b;
+  --nx-badge-text: #090910;
+  --nx-border: rgba(232, 197, 107, 0.5);
+  --nx-glow: 0.55;
+  --nx-deco: 0.5;
+}
+
+/* ---------- 1. Background Effects (data-bg-fx="1") ---------- */
+body[data-campaign][data-bg-fx="1"] {
+  background-color: #030307;
+  background-image:
+    radial-gradient(ellipse 90% 50% at 50% 0%, color-mix(in srgb, var(--nx-bg-accent) 85%, transparent), transparent 72%),
+    radial-gradient(circle at 10% 35%, color-mix(in srgb, var(--nx-secondary) 22%, transparent), transparent 45%),
+    radial-gradient(circle at 90% 70%, color-mix(in srgb, var(--nx-primary) 16%, transparent), transparent 45%);
+}
+body[data-campaign="diwali"][data-bg-fx="1"] {
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(91, 27, 120, 0.52), transparent 72%),
+    radial-gradient(circle at 14% 40%, rgba(245, 158, 11, 0.16), transparent 44%),
+    radial-gradient(circle at 86% 74%, rgba(242, 201, 109, 0.14), transparent 44%),
+    radial-gradient(rgba(242, 201, 109, 0.08) 1px, transparent 1px);
+  background-size: auto, auto, auto, 34px 34px;
+}
+body[data-campaign="christmas"][data-bg-fx="1"] {
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(20, 83, 56, 0.55), transparent 72%),
+    radial-gradient(circle at 12% 38%, rgba(230, 57, 70, 0.18), transparent 44%),
+    radial-gradient(circle at 88% 72%, rgba(226, 232, 240, 0.12), transparent 44%);
+}
+body[data-campaign="new-year"][data-bg-fx="1"] {
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(23, 37, 84, 0.65), transparent 72%),
+    radial-gradient(circle at 15% 38%, rgba(232, 197, 107, 0.15), transparent 44%),
+    radial-gradient(circle at 85% 74%, rgba(147, 197, 253, 0.14), transparent 44%);
+}
+body[data-campaign="black-friday"][data-bg-fx="1"] {
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(250, 204, 21, 0.2), transparent 70%),
+    radial-gradient(circle at 88% 65%, rgba(249, 115, 22, 0.18), transparent 45%),
+    repeating-linear-gradient(-45deg, rgba(250, 204, 21, 0.03) 0 12px, transparent 12px 24px);
+}
+body[data-campaign="mega-clearance"][data-bg-fx="1"] {
+  background-image:
+    radial-gradient(ellipse 85% 48% at 50% 0%, rgba(185, 28, 28, 0.42), transparent 72%),
+    radial-gradient(circle at 85% 65%, rgba(249, 115, 22, 0.2), transparent 45%);
+}
+
+/* Preset multipliers */
+body[data-deco-preset="minimal"] { --nx-deco: 0.25; }
+body[data-deco-preset="rich"] { --nx-deco: 0.85; }
+
+#nxSeasonLayer {
+  position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden;
+  opacity: calc(var(--nx-deco, 0.5) * 0.95);
+}
+#nxSeasonCanvas { width: 100%; height: 100%; display: block; }
+
+.nx-ornament {
+  position: fixed; pointer-events: none; z-index: 6;
+  opacity: calc(0.35 + var(--nx-deco, 0.5) * 0.55);
+}
+.nx-ornament--tl { top: 82px; left: 16px; width: 118px; height: 118px; }
+.nx-ornament--br { bottom: 20px; left: 18px; width: 104px; height: 104px; }
+.nx-diya-flame { transform-origin: center bottom; animation: nxFlame 1.5s ease-in-out infinite alternate; }
+@keyframes nxFlame { 0% { transform: scale(0.94) rotate(-2deg); opacity: 0.85; } 100% { transform: scale(1.08) rotate(2deg); opacity: 1; } }
+
+/* ---------- 2. Header & Navigation Effects (data-header-fx="1") ---------- */
+body[data-campaign][data-header-fx="1"] .nav {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nx-bg-accent) 75%, rgba(0, 0, 0, 0.72)), transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--nx-border) 50%, transparent);
+}
+body[data-campaign][data-header-fx="1"] .nav.scrolled {
+  background: color-mix(in srgb, var(--nx-bg-accent) 82%, rgba(4, 4, 8, 0.92));
+  border-bottom: 1px solid var(--nx-border);
+  box-shadow: 0 12px 42px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 28%), rgba(0, 0, 0, 0.65));
+}
+body[data-campaign][data-header-fx="1"] .nav-progress {
+  background: linear-gradient(90deg, var(--nx-secondary), var(--nx-primary));
+  height: 3px;
+}
+body[data-campaign][data-header-fx="1"] .menu a:not(.btn)::after {
+  background: linear-gradient(90deg, var(--nx-secondary), var(--nx-primary));
+}
+body[data-campaign][data-header-fx="1"] .menu a:not(.btn):hover,
+body[data-campaign][data-header-fx="1"] .menu a[aria-current="page"] {
+  border-color: var(--nx-border);
+  background: color-mix(in srgb, var(--nx-primary) 16%, transparent);
+  color: #fff;
+  box-shadow: 0 0 20px color-mix(in srgb, var(--nx-primary) 26%, transparent);
+}
+body[data-campaign][data-header-fx="1"] .menu .btn {
+  background: linear-gradient(90deg, var(--nx-secondary), var(--nx-primary)) !important;
+  color: var(--nx-btn-text) !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--nx-primary) 35%, transparent);
+}
+
+/* ---------- 3. Hero Section Transformation (data-hero-fx="1") ---------- */
+body[data-campaign][data-hero-fx="1"] .hero {
+  background: radial-gradient(ellipse 75% 65% at 50% 42%, color-mix(in srgb, var(--nx-bg-accent) 70%, transparent), transparent 72%);
+}
+body[data-campaign][data-hero-fx="1"] .hero::before {
+  background: radial-gradient(ellipse, var(--nx-primary) 0%, var(--nx-secondary) 48%, transparent 74%) !important;
+  opacity: calc(0.32 + var(--nx-glow, 0.55) * 0.34) !important;
+}
+body[data-campaign][data-hero-fx="1"] .hero::after {
+  content: ""; position: absolute; inset: 12% 7%; border-radius: 50%;
+  border: 1px dashed color-mix(in srgb, var(--nx-primary) 32%, transparent);
+  pointer-events: none; z-index: 1;
+}
+body[data-campaign="diwali"][data-hero-fx="1"] .hero .blob:not(.n) img { filter: hue-rotate(-38deg) saturate(1.25) brightness(1.08); }
+body[data-campaign="christmas"][data-hero-fx="1"] .hero .blob:not(.n) img { filter: hue-rotate(110deg) saturate(1.15); }
+body[data-campaign="new-year"][data-hero-fx="1"] .hero .blob:not(.n) img { filter: hue-rotate(195deg) saturate(1.1); }
+body[data-campaign="black-friday"][data-hero-fx="1"] .hero .blob:not(.n) img { filter: hue-rotate(-55deg) saturate(1.4) contrast(1.1); }
+body[data-campaign="mega-clearance"][data-hero-fx="1"] .hero .blob:not(.n) img { filter: hue-rotate(-75deg) saturate(1.45); }
+
+body[data-campaign][data-hero-fx="1"] .pill {
+  background: linear-gradient(90deg, var(--nx-secondary), var(--nx-primary));
+  color: var(--nx-btn-text);
+  border: 1px solid var(--nx-border);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--nx-primary) 38%, transparent);
+}
+body[data-campaign][data-hero-fx="1"] .hero h1 {
+  text-shadow: 0 8px 42px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 40%), transparent);
+}
+body[data-campaign="new-year"][data-hero-fx="1"] .hero h1,
+body[data-campaign="diwali"][data-hero-fx="1"] .hero h1 {
+  background: linear-gradient(95deg, #ffffff 20%, var(--nx-primary) 75%, #ffffff);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body[data-campaign][data-hero-fx="1"] .hero-actions .btn:first-child {
+  background: var(--nx-btn-bg);
+  color: var(--nx-btn-text);
+  box-shadow: 0 10px 32px color-mix(in srgb, var(--nx-primary) 42%, transparent);
+}
+body[data-campaign][data-hero-fx="1"] .hero-actions .btn--ghost {
+  border-color: var(--nx-border);
+  color: var(--nx-primary);
+}
+.hero-camp-pill {
+  display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.05rem;
+  padding: .45rem 1.15rem; border-radius: 99px; border: 1px solid var(--nx-border);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nx-banner-bg) 88%, #000), color-mix(in srgb, var(--nx-secondary) 35%, #000));
+  color: var(--nx-primary); font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--nx-primary) 24%, transparent);
+}
+
+/* ---------- 4. Middle Bands ("Concept projects", "Clients") & Ticker ---------- */
+body[data-campaign] .ticker {
+  border-top: 1px solid var(--nx-border);
+  border-bottom: 1px solid var(--nx-border);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nx-secondary) 28%, #07070c), color-mix(in srgb, var(--nx-primary) 20%, #07070c));
+  color: var(--nx-primary);
+}
+body[data-campaign="diwali"] .band {
+  background: linear-gradient(135deg, #1b0b2e 0%, #4c1d6e 48%, #92400e 100%) !important;
+  border-block: 1px solid rgba(242, 201, 109, 0.45);
+}
+body[data-campaign="christmas"] .band {
+  background: linear-gradient(135deg, #0b291e 0%, #145338 52%, #7f1d1d 100%) !important;
+  border-block: 1px solid rgba(226, 232, 240, 0.4);
+}
+body[data-campaign="new-year"] .band {
+  background: linear-gradient(135deg, #070f2b 0%, #1e3a8a 52%, #78350f 100%) !important;
+  border-block: 1px solid rgba(232, 197, 107, 0.45);
+}
+body[data-campaign="black-friday"] .band {
+  background: linear-gradient(135deg, #09090b 0%, #422006 52%, #9a3412 100%) !important;
+  border-block: 1px solid rgba(250, 204, 21, 0.55);
+}
+body[data-campaign="mega-clearance"] .band {
+  background: linear-gradient(135deg, #270707 0%, #7f1d1d 52%, #c2410c 100%) !important;
+  border-block: 1px solid rgba(249, 115, 22, 0.55);
+}
+body[data-campaign] .phead {
+  border-bottom: 1px solid var(--nx-border);
+  background: radial-gradient(ellipse 75% 80% at 50% 0%, color-mix(in srgb, var(--nx-bg-accent) 75%, transparent), transparent 78%);
+}
+body[data-campaign] .crew-overline,
+body[data-campaign] .pricing-audience,
+body[data-campaign] .faq-num,
+body[data-campaign] .case h2,
+body[data-campaign] .title {
+  color: var(--nx-primary);
+}
+body[data-campaign] .home-team {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--nx-bg-accent) 92%, #000), #0a0a12) !important;
+  color: #fff !important;
+  border-block: 1px solid var(--nx-border);
+}
+body[data-campaign] .home-team h2 span { color: var(--nx-primary) !important; }
+body[data-campaign] .home-team-copy > p:not(.home-team-kicker) { color: rgba(255, 255, 255, 0.78) !important; }
+body[data-campaign] .home-team-link { background: var(--nx-btn-bg) !important; color: var(--nx-btn-text) !important; }
+
+/* ---------- 5. All Cards & Interactive Surfaces (data-card-fx="1") ---------- */
+body[data-campaign][data-card-fx="1"] .pricing-card,
+body[data-campaign][data-card-fx="1"] .card,
+body[data-campaign][data-card-fx="1"] .faq-item,
+body[data-campaign][data-card-fx="1"] .crew-card-face,
+body[data-campaign][data-card-fx="1"] #contactForm {
+  border-radius: 20px;
+  border: 1px solid color-mix(in srgb, var(--nx-border) 65%, rgba(255, 255, 255, 0.12)) !important;
+  box-shadow: 0 16px 42px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 18%), rgba(0, 0, 0, 0.55));
+}
+body[data-campaign][data-card-fx="1"] .mini-svc div {
+  border: 0 !important;
+  border-top: 1px solid color-mix(in srgb, var(--nx-border) 60%, rgba(255, 255, 255, 0.16)) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+body[data-campaign][data-card-fx="1"] .mini-svc div:hover {
+  border-color: transparent !important;
+  border-top-color: var(--nx-primary) !important;
+  box-shadow: none !important;
+}
+body[data-campaign][data-card-fx="1"] .mini-svc div:hover h3 {
+  color: var(--nx-primary);
+}
+body[data-campaign][data-card-fx="1"] .pcard {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+body[data-campaign][data-card-fx="1"] .pcard .pcard-img {
+  box-shadow: 0 14px 38px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 22%), rgba(0, 0, 0, 0.55));
+  transition: box-shadow .35s ease, transform .35s ease;
+}
+body[data-campaign][data-card-fx="1"] .pcard:hover .pcard-img {
+  box-shadow: 0 22px 54px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 40%), rgba(0, 0, 0, 0.7));
+}
+body[data-campaign][data-card-fx="1"] .pricing-card:hover,
+body[data-campaign][data-card-fx="1"] .faq-item:hover,
+body[data-campaign][data-card-fx="1"] .crew-card--flip:hover .crew-card-face {
+  border-color: var(--nx-primary) !important;
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 38%), rgba(0, 0, 0, 0.7)) !important;
+}
+body[data-campaign][data-card-fx="1"] .pricing-card--popular,
+body[data-campaign][data-card-fx="1"] .faq-item[open] {
+  background: linear-gradient(#0a0912, #0a0912) padding-box, linear-gradient(135deg, var(--nx-primary), var(--nx-secondary)) border-box !important;
+}
+body[data-campaign][data-card-fx="1"] .svc { border-bottom-color: var(--nx-border); }
+body[data-campaign][data-card-fx="1"] .svc:hover h3 { color: var(--nx-primary); }
+body[data-campaign][data-card-fx="1"] .crew-card-line { background: linear-gradient(90deg, var(--nx-primary), var(--nx-secondary)); }
+body[data-campaign][data-card-fx="1"] .crew-view-profile,
+body[data-campaign][data-card-fx="1"] .crew-title { color: var(--nx-primary); }
+
+/* ---------- 6. Buttons & Floating Controls ---------- */
+body[data-campaign] .btn--grad,
+body[data-campaign] .pricing-popular,
+body[data-campaign] .pricing-filter.is-active,
+body[data-campaign] .faq-topic.is-active,
+body[data-campaign] .faq-item[open] .faq-icon {
+  background: linear-gradient(90deg, var(--nx-secondary), var(--nx-primary)) !important;
+  color: var(--nx-btn-text) !important;
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 42%), transparent);
+}
+body[data-campaign] .btn--ghost { border-color: var(--nx-border); }
+body[data-campaign] .btn--ghost:hover {
+  background: var(--nx-btn-bg); color: var(--nx-btn-text); border-color: var(--nx-primary);
+}
+body[data-campaign] .fab,
+body[data-campaign] .feedback-fab,
+body[data-campaign] .helper-bot {
+  border-color: var(--nx-border);
+  box-shadow: 0 8px 28px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 35%), rgba(0, 0, 0, 0.65));
+}
+
+/* ---------- 7. CTA & Footer Transformation (data-footer-fx="1") ---------- */
+body[data-campaign][data-footer-fx="1"] .cta {
+  position: relative;
+  border-top: 2px solid var(--nx-border);
+  border-bottom: 2px solid var(--nx-border);
+}
+body[data-campaign][data-footer-fx="1"] .cta::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nx-bg-accent) 72%, rgba(0, 0, 0, 0.45)), color-mix(in srgb, var(--nx-secondary) 38%, rgba(0, 0, 0, 0.78)));
+}
+body[data-campaign][data-footer-fx="1"] .cta > * { position: relative; z-index: 1; }
+body[data-campaign][data-footer-fx="1"] .cta .btn:not(.btn--ghost) {
+  background: var(--nx-btn-bg); color: var(--nx-btn-text);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--nx-primary) 40%, transparent);
+}
+body[data-campaign][data-footer-fx="1"] .social {
+  border-bottom: 1px solid color-mix(in srgb, var(--nx-border) 40%, transparent);
+  background: color-mix(in srgb, var(--nx-bg-accent) 55%, #000);
+}
+body[data-campaign][data-footer-fx="1"] .soc a {
+  border-color: var(--nx-border);
+}
+body[data-campaign][data-footer-fx="1"] .soc a:hover {
+  background: var(--nx-btn-bg); color: var(--nx-btn-text); border-color: var(--nx-primary);
+}
+body[data-campaign][data-footer-fx="1"] .foot {
+  position: relative;
+  border-top: 2px solid var(--nx-border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--nx-bg-accent) 68%, #000), #020205 70%);
+}
+body[data-campaign][data-footer-fx="1"] .foot h4,
+body[data-campaign][data-footer-fx="1"] .foot-bottom a:hover {
+  color: var(--nx-primary);
+}
+.nx-foot-ribbon {
+  width: min(100% - 2 * var(--pad, 24px), var(--max, 1180px));
+  margin: 0 auto 2rem;
+  padding: .9rem 1.25rem;
+  border-radius: 16px;
+  border: 1px solid var(--nx-border);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--nx-banner-bg) 90%, #000), color-mix(in srgb, var(--nx-secondary) 28%, #000));
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+}
+
+/* ---------- 8. Edition Badges & Announcement Banner ---------- */
+body[data-campaign="diwali"] .nx-diya-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #f59e0b;
+  box-shadow: 0 0 10px 3px rgba(245, 158, 11, 0.8); animation: nxFlame 1.6s ease-in-out infinite alternate;
+}
+body[data-campaign="christmas"] .nx-xmas-lights { display: flex; justify-content: center; gap: 18px; padding: 4px 0 0; pointer-events: none; }
+body[data-campaign="christmas"] .nx-xmas-lights i { width: 7px; height: 7px; border-radius: 50%; background: #e63946; box-shadow: 0 0 8px #e63946; animation: nxTwinkle 1.5s infinite alternate; }
+body[data-campaign="christmas"] .nx-xmas-lights i:nth-child(2n) { background: #22c55e; box-shadow: 0 0 8px #22c55e; animation-delay: .4s; }
+body[data-campaign="christmas"] .nx-xmas-lights i:nth-child(3n) { background: #f8fafc; box-shadow: 0 0 8px #f8fafc; animation-delay: .8s; }
+@keyframes nxTwinkle { from { opacity: .4; } to { opacity: 1; } }
+
+body[data-campaign="black-friday"] .nx-camp-banner,
+body[data-campaign="mega-clearance"] .nx-camp-banner {
+  background: repeating-linear-gradient(-45deg, var(--nx-banner-bg), var(--nx-banner-bg) 18px, color-mix(in srgb, var(--nx-secondary) 24%, var(--nx-banner-bg)) 18px, color-mix(in srgb, var(--nx-secondary) 24%, var(--nx-banner-bg)) 36px);
+}
+body[data-campaign="black-friday"] .nx-camp-badge,
+body[data-campaign="mega-clearance"] .nx-camp-badge { animation: nxPulseBadge 1.7s ease-in-out infinite; }
+@keyframes nxPulseBadge { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+
+.nx-camp-banner {
+  position: relative; z-index: 45; margin-top: 72px;
+  background: linear-gradient(90deg, var(--nx-banner-bg), color-mix(in srgb, var(--nx-secondary) 32%, var(--nx-banner-bg)));
+  color: var(--nx-banner-text); border-top: 1px solid var(--nx-border); border-bottom: 1px solid var(--nx-border);
+  box-shadow: 0 10px 34px color-mix(in srgb, var(--nx-primary) calc(var(--nx-glow, 0.55) * 28%), transparent);
+}
+.nx-camp-banner--floating { position: fixed; left: 16px; right: 16px; bottom: 16px; top: auto; margin-top: 0; border-radius: 18px; border: 1px solid var(--nx-border); z-index: 95; }
+.nx-camp-banner-in { width: min(100% - 2 * var(--pad, 24px), var(--max, 1180px)); margin-inline: auto; padding: .75rem 0; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.nx-camp-banner-left { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.nx-camp-badge { display: inline-flex; align-items: center; gap: .35rem; padding: .28rem .78rem; border-radius: 99px; background: var(--nx-badge-bg); color: var(--nx-badge-text); font-size: .7rem; font-weight: 900; letter-spacing: .1em; text-transform: uppercase; }
+.nx-camp-text { font-size: .92rem; font-weight: 700; }
+.nx-camp-right { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
+.nx-countdown { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .78rem; border-radius: 99px; border: 1px solid var(--nx-border); background: rgba(0, 0, 0, 0.42); font-size: .78rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--nx-primary); }
+.nx-camp-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .52rem 1.15rem; border-radius: 99px; background: var(--nx-btn-bg); color: var(--nx-btn-text); font-size: .76rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; transition: transform .2s, box-shadow .2s; }
+.nx-camp-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px color-mix(in srgb, var(--nx-primary) 42%, transparent); }
+
+/* Offer Showcase Section & Cards */
+.nx-offers-sec { padding: clamp(52px, 7vw, 88px) 0; position: relative; z-index: 6; }
+.nx-offers-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 1.8rem; }
+.nx-offers-head h2 { font-family: var(--serif); font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 300; }
+.nx-offers-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1.35rem; }
+.nx-offer-card { position: relative; display: flex; flex-direction: column; padding: 1.65rem; border-radius: 24px; border: 1.5px solid var(--nx-border, rgba(255, 255, 255, 0.14)); background: linear-gradient(165deg, color-mix(in srgb, var(--nx-bg-accent, #140b24) 65%, #090910), #07070c); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45); transition: transform .3s ease, box-shadow .3s ease; }
+.nx-offer-card:hover { transform: translateY(-6px); box-shadow: 0 24px 60px color-mix(in srgb, var(--nx-primary, #e8c56b) 28%, rgba(0, 0, 0, 0.65)); }
+.nx-offer-img { width: 100%; height: 175px; object-fit: cover; border-radius: 14px; margin-bottom: 1rem; }
+.nx-offer-top { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .6rem; }
+.nx-offer-type { font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: rgba(255, 255, 255, 0.6); }
+.nx-offer-card h3 { font-family: var(--serif); font-size: 1.5rem; margin-bottom: .45rem; }
+.nx-offer-desc { color: rgba(255, 255, 255, 0.78); font-size: .92rem; line-height: 1.55; margin-bottom: 1rem; }
+.nx-offer-pricing { display: flex; align-items: baseline; gap: .7rem; flex-wrap: wrap; margin-bottom: 1rem; padding: .75rem .95rem; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); }
+.nx-offer-orig { text-decoration: line-through; color: rgba(255, 255, 255, 0.45); font-size: .95rem; }
+.nx-offer-final { font-family: var(--serif); font-size: 1.65rem; font-weight: 600; color: var(--nx-primary, #e8c56b); }
+.nx-offer-benefits { list-style: none; padding: 0; margin: 0 0 1.2rem; display: grid; gap: .35rem; font-size: .88rem; color: rgba(255, 255, 255, 0.84); }
+.nx-offer-benefits li::before { content: "✦ "; color: var(--nx-primary, #e8c56b); }
+.nx-offer-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; }
+.nx-offer-actions .btn, .nx-offer-actions .nx-camp-btn { padding: .58rem 1rem; font-size: .74rem; }
+
+.nx-inline-strip { margin: 1.2rem auto 0; padding: .85rem 1.2rem; border-radius: 16px; border: 1px solid var(--nx-border); background: linear-gradient(90deg, color-mix(in srgb, var(--nx-banner-bg) 85%, #000), rgba(14, 13, 24, 0.92)); display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.nx-inline-strip p { font-size: .92rem; color: #fff; }
+
+.nx-offer-hero { padding: clamp(120px, 14vw, 170px) 0 56px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.nx-offer-detail-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 2rem; align-items: start; }
+.nx-builder-block { padding: clamp(40px, 6vw, 72px) 0; }
+.nx-builder-block--compact { padding: clamp(24px, 3vw, 40px) 0; }
+.nx-builder-block--spacious { padding: clamp(64px, 9vw, 110px) 0; }
+.nx-builder-block--accent { background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--nx-bg-accent, #140b24) 70%, transparent), transparent 75%); }
+.nx-builder-block--card { background: rgba(255, 255, 255, 0.025); border-block: 1px solid rgba(255, 255, 255, 0.08); }
+.nx-gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+.nx-gallery-grid img { width: 100%; height: 210px; object-fit: cover; border-radius: 16px; }
+.nx-video-wrap { position: relative; padding-top: 56.25%; border-radius: 20px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.12); background: #000; }
+.nx-video-wrap iframe, .nx-video-wrap video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+
+@media (max-width: 860px) {
+  .nx-offer-detail-grid { grid-template-columns: 1fr; }
+  .nx-camp-banner { margin-top: 64px; }
+  .nx-ornament { width: 72px; height: 72px; }
+}
+/* ---------- Hanging Edge Decorations (Diwali, Xmas, NY, BF, Clearance) ---------- */
+.nx-hanging {
+  position: fixed;
+  inset: 64px 0 auto 0;
+  height: 240px;
+  pointer-events: none;
+  z-index: 44;
+  overflow: hidden;
+  opacity: calc(0.45 + var(--nx-deco, 0.5) * 0.55);
+}
+.nx-wire-svg {
+  width: 100%;
+  height: 44px;
+  display: block;
+}
+.nx-wire-bulb {
+  fill: var(--nx-primary);
+  filter: drop-shadow(0 0 6px var(--nx-primary));
+  animation: nxBulbPulse 1.8s ease-in-out infinite alternate;
+  animation-delay: var(--d, 0s);
+}
+@keyframes nxBulbPulse {
+  from { opacity: 0.45; transform: scale(0.88); }
+  to { opacity: 1; transform: scale(1.12); }
+}
+.nx-hang-cluster {
+  position: absolute;
+  top: 0;
+  pointer-events: none;
+}
+.nx-hang-cluster--left { left: 10px; }
+.nx-hang-cluster--right { right: 10px; }
+.nx-swing {
+  transform-origin: top center;
+  animation: nxSwing 4.6s ease-in-out infinite alternate;
+  filter: drop-shadow(0 10px 22px color-mix(in srgb, var(--nx-primary) 35%, rgba(0, 0, 0, 0.6)));
+}
+.nx-swing--alt {
+  animation-duration: 5.2s;
+  animation-delay: -1.8s;
+}
+@keyframes nxSwing {
+  from { transform: rotate(-2.4deg); }
+  to { transform: rotate(2.4deg); }
+}
+
+@media (max-width: 1020px) {
+  .nx-hang-cluster svg { width: 120px; height: auto; }
+}
+@media (max-width: 720px) {
+  .nx-hanging { inset: 58px 0 auto 0; height: 150px; }
+  .nx-hang-cluster svg { width: 84px; height: auto; }
+  .nx-hang-cluster--left { left: 2px; }
+  .nx-hang-cluster--right { right: 2px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #nxSeasonLayer, .nx-diya-dot, .nx-diya-flame, .nx-xmas-lights i, .nx-camp-badge, .nx-swing, .nx-wire-bulb { animation: none !important; }
+  #nxSeasonLayer { display: none !important; }
+}

@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import pcard, blob %}
+{% from 'partials/offer_components.html' import render_offer_cards %}
+{% block content %}
+
+<!-- HERO ─ pill badge, big serif headline, soft blobs, Explore button -->
+<section class="hero" id="hero" aria-label="Introduction" data-vibe="bold" data-quotes='{{ hero_quotes|tojson }}'>
+  {{ blob('clover',  'left:50%;top:9%;width:min(19vw,270px)', 0.05, 'float') }}
+  {{ blob('deep',    'left:22%;top:46%;width:min(26vw,380px)', 0.03, 'float b') }}
+  {{ blob('squiggle','left:56%;top:68%;width:min(16vw,230px)', 0.07, 'float c hide-sm') }}
+  {{ blob('star',    'left:5%;top:14%;width:min(11vw,160px)',  0.09, 'float c hide-sm') }}
+  {{ blob('puff',    'right:5%;top:56%;width:min(10vw,150px)', 0.08, 'float b hide-sm') }}
+  <div class="blob n hide-sm" style="right:9%;top:17%;width:min(10.5vw,150px)" data-depth="0.12"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="" class="n-float"></div>
+  <div class="hero-in">
+    <span class="pill"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="">{{ SITE_NAME }}</span>
+    {% if active_campaign %}
+    <div><span class="hero-camp-pill">{{ active_campaign.badge_text or active_campaign.name }} · {{ active_campaign.headline }}</span></div>
+    {% endif %}
+    <h1 id="heroTitle" aria-live="polite" aria-atomic="true">{{ site.hero_title }}</h1>
+    <p class="hero-description">{{ site.hero_description }}</p>
+    <div class="hero-actions"><a class="btn" href="{{ url_for('work') }}">Explore Our Work</a>
+      <a class="btn btn--ghost" href="{{ url_for('contact') }}">Start a Project</a>
+      {% if site.booking_link %}<a class="btn btn--ghost" href="{{ site.booking_link }}" target="_blank" rel="noopener">Book a free 15-minute call</a>{% endif %}</div>
+    <div class="vibe-picker" role="group" aria-label="Choose the hero style"><span>Pick your vibe</span>
+      <button type="button" data-vibe-choice="bold" aria-pressed="true">Bold</button><button type="button" data-vibe-choice="calm" aria-pressed="false">Calm</button><button type="button" data-vibe-choice="luxury" aria-pressed="false">Luxury</button>
+    </div>
+  </div>
+</section>
+
+<!-- Ticker built from the logo's three words -->
+<div class="ticker" aria-hidden="true"><div class="ticker-track">
+  {% for _ in range(2) %}<span>Websites <img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""> Responsive Design <img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""> Landing Pages <img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""> Custom Solutions <img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""> Build <img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""></span>{% endfor %}
+</div></div>
+
+{{ render_offer_cards(campaign_offers, active_campaign.headline if active_campaign else 'Seasonal Studio Offers', active_campaign.subheadline if active_campaign else '') }}
+
+<!-- CREATIVE SHOWCASE -->
+<section class="band" id="showcase" aria-labelledby="show-h">
+  <div class="wrap">
+    <h2 id="show-h">Concept projects</h2>
+    <p class="show-note">Practice builds and sample concepts. Nexora is growing its client portfolio.</p>
+    {% if showcase %}<div class="grid2 mt">{% for p in showcase %}{{ pcard(p, 'wide') }}{% endfor %}</div>{% else %}
+    <p class="empty">Projects you add in the admin panel will appear here.</p>{% endif %}
+  </div>
+</section>
+{% if tall %}
+<section class="section" aria-label="More work">
+  <div class="wrap">
+    <div class="grid3">{% for p in tall %}{{ pcard(p, 'tall') }}{% endfor %}</div>
+    <div class="more"><a class="btn btn--ghost" href="{{ url_for('work') }}">See all work</a></div>
+  </div>
+</section>
+{% endif %}
+
+<!-- CASE STUDY -->
+{% if case %}
+<section class="section case" aria-labelledby="case-h">
+  <div class="wrap">
+    <h2 id="case-h">{{ case.title }}</h2>
+    <div class="case-grid">
+      {{ pcard(case, 'wide', False) }}
+      <div class="case-text">
+        <p>{{ case.summary }}</p>
+        <a class="btn btn--ghost" href="{{ url_for('project_detail', slug=case.slug) }}">Read the case study</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- FULL-BLEED IMAGE BAND -->
+{% if band %}
+<a class="bandimg" href="{{ url_for('project_detail', slug=band.slug) }}" aria-label="{{ band.title }} — {{ band.category }}">
+  <span class="bandimg-bg" data-parallax style="background-image:url('{{ url_for('static', filename='img/work/band-showcase.jpg') }}')"></span>
+  <span class="wrap"><h3>{{ band.title }}<small>{{ band.category }}</small></h3></span>
+</a>
+{% endif %}
+
+<!-- SERVICES -->
+<section class="section" aria-labelledby="svc-h">
+  <div class="wrap">
+    <h2 class="title" id="svc-h">What we do</h2>
+    <div class="mini-svc">
+      {% for s in services %}<div><a href="{{ url_for('service_detail', slug=s.slug) }}"><h3>{{ s.title }}</h3><p>{{ s.tagline }}</p></a></div>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT (Est. …) -->
+<section class="section" aria-labelledby="about-h">
+  <div class="wrap about">
+    <div>
+      <h2 id="about-h">Est. {{ site.founded_year }}</h2>
+      <p>{{ site.about_text }}</p>
+      <a class="btn btn--ghost" href="{{ url_for('about') }}">About us</a>
+    </div>
+    <div class="cluster" aria-hidden="true">
+      {{ blob('star',  'left:2%;top:18%;width:34%', 0.06, 'float') }}
+      {{ blob('pebble','left:46%;top:-2%;width:38%', 0.1, 'float b') }}
+      {{ blob('clover','left:58%;top:50%;width:34%', 0.05, 'float c') }}
+      {{ blob('drop',  'left:22%;top:62%;width:30%', 0.08, 'float b') }}
+      <div class="blob" style="left:34%;top:26%;width:30%" data-depth="0.14"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="" class="n-float" style="filter:drop-shadow(0 20px 40px rgba(232,197,107,.35))"></div>
+    </div>
+  </div>
+</section>
+
+<section class="home-team" aria-labelledby="home-team-title">
+  <div class="wrap home-team-inner">
+    <div class="home-team-copy" data-reveal>
+      <p class="home-team-kicker">MEET THE PEOPLE BEHIND NEXORA</p>
+      <h2 id="home-team-title">Four roles.<br><span>One crew.</span></h2>
+      <p>Get to know the team behind the design, development, hosting and client experience.</p>
+      <a class="home-team-link" href="{{ url_for('team') }}">Meet the team <span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="home-team-nodes" aria-label="Team members">
+      {% for member in team %}
+      {% set initials = (member.name.split()[0][0] ~ (member.name.split()[1][0] if member.name.split()|length > 1 else ''))|upper %}
+      <span style="--stagger:{{ loop.index0 }}" title="{{ member.name }} — {{ member.position }}">{{ initials }}</span>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- CLIENTS -->
+{% if clients %}
+<section class="band" aria-labelledby="cl-h">
+  <div class="wrap">
+    <h2 id="cl-h">Clients</h2>
+    <div class="clients">
+      {% for c in clients %}
+      <div class="client">{% if c.logo %}<img src="{{ c.logo|img }}" alt="{{ c.name }}">{% else %}<span class="mono" aria-hidden="true">{{ c.name[0] }}</span><span>{{ c.name }}</span>{% endif %}</div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

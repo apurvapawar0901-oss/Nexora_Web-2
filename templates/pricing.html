@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% from 'partials/offer_components.html' import render_offer_cards %}
+{% block title %}Pricing — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Explore NEXORA website packages and request a custom quote for your project.{% endblock %}
+{% block content %}
+<section class="phead pricing-hero">
+  <div class="wrap">
+    <p class="crew-overline pricing-kicker"><span class="crew-live" aria-hidden="true"></span> WEBSITE PACKAGES</p>
+    <h1>Choose a starting point.</h1>
+    <p>Every package is tailored to the scope of your business, content and goals — with transparent deliverables and no hidden surprises.</p>
+    <div class="pricing-trust" aria-label="Package highlights">
+      <span>✦ Custom UI &amp; Mobile-First</span>
+      <span>✦ SEO &amp; Speed Optimized</span>
+      <span>✦ Dedicated Support</span>
+    </div>
+  </div>
+</section>
+
+{{ render_offer_cards(campaign_offers, 'Active Campaign Offers', 'Special seasonal deals you can combine with your project.') }}
+
+<section class="section pricing-section">
+  <div class="wrap">
+    {% if plans %}
+    <div class="pricing-toolbar" data-reveal>
+      <div class="pricing-filters" role="group" aria-label="Filter packages">
+        <button type="button" class="pricing-filter is-active" data-plan-filter="all" aria-pressed="true">All packages ({{ plans|length }})</button>
+        {% set pop_count = plans|selectattr('popular')|list|length %}
+        {% if pop_count %}<button type="button" class="pricing-filter" data-plan-filter="popular" aria-pressed="false">Most popular</button>{% endif %}
+      </div>
+      {% if plans|length > 1 %}
+      <a class="pricing-compare-jump" href="#compare-plans" data-scroll>Compare packages <span aria-hidden="true">↓</span></a>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="pricing-grid" id="pricingGrid">
+      {% for plan in plans %}
+      <article class="pricing-card{% if plan.popular %} pricing-card--popular{% endif %}" data-reveal style="--stagger:{{ loop.index0 }}" data-popular="{{ '1' if plan.popular else '0' }}" data-spotlight data-tilt-card>
+        <div class="pricing-card-top">
+          <span class="pricing-index">{{ '%02d'|format(loop.index) }}</span>
+          {% if plan.popular %}<span class="pricing-popular"><span aria-hidden="true">✦</span> Most Popular</span>{% else %}<span class="pricing-status"><i aria-hidden="true"></i> Ready to start</span>{% endif %}
+        </div>
+        <h2>{{ plan.name }}</h2>
+        <p class="pricing-audience">{{ plan.audience }}</p>
+        <p class="pricing-desc">{{ plan.description }}</p>
+        <div class="pricing-price-wrap">
+          <div class="pricing-price">{{ plan.price }}</div>
+          <span class="pricing-price-note">{% if 'custom' in (plan.price or '')|lower %}Tailored to scope · <a href="#priceEstimator" data-scroll>Try estimator ↓</a>{% else %}Showcase starting rate{% endif %}</span>
+        </div>
+        {% if plan.pages or plan.delivery %}
+        <div class="pricing-specs">
+          {% if plan.pages %}<div class="pricing-meta"><strong>Pages</strong><span>{{ plan.pages }}</span></div>{% endif %}
+          {% if plan.delivery %}<div class="pricing-meta"><strong>Delivery</strong><span>{{ plan.delivery }}</span></div>{% endif %}
+        </div>
+        {% endif %}
+        {% if plan.features %}
+        <ul class="pricing-list">
+          {% for feature in plan.features.split('\n') if feature.strip() %}<li><span>{{ feature|trim }}</span></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% if plan.included or plan.additional_charges %}
+        <div class="pricing-extras">
+          {% if plan.included %}<p class="pricing-extra"><strong>Included</strong><span>{{ plan.included }}</span></p>{% endif %}
+          {% if plan.additional_charges %}<p class="pricing-extra"><strong>Additional charges</strong><span>{{ plan.additional_charges }}</span></p>{% endif %}
+        </div>
+        {% endif %}
+        <a class="btn btn--grad pricing-cta" href="{{ url_for('contact') }}?service={{ plan.name|urlencode }}">
+          <span>Request a custom quote</span>
+          <span class="pricing-cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </article>
+      {% else %}
+      <p class="empty">Pricing packages will appear here once they are added in the admin panel.</p>
+      {% endfor %}
+    </div>
+
+    {% if plans|length > 1 %}
+    <div class="pricing-estimator" id="priceEstimator" data-reveal>
+      <div class="est-left">
+        <p class="crew-overline"><span class="crew-live" aria-hidden="true"></span> INTERACTIVE PRICE SHOWCASE</p>
+        <h2>Build &amp; estimate your package.</h2>
+        <p class="est-sub">Pick a starting tier, slide your page count and toggle features to preview a realistic starting range.</p>
+
+        <div class="est-group">
+          <span class="est-label">1. Select tier</span>
+          <div class="est-tiers" role="group" aria-label="Select base tier">
+            <button type="button" class="est-tier is-active" data-est-tier="12000" data-est-name="Starter Website">Starter</button>
+            <button type="button" class="est-tier" data-est-tier="24000" data-est-name="Business Website">Business</button>
+            <button type="button" class="est-tier" data-est-tier="45000" data-est-name="Premium Website">Premium</button>
+          </div>
+        </div>
+
+        <div class="est-group">
+          <div class="est-label-row"><label class="est-label" for="estPages">2. Number of pages</label><strong class="est-pages-val" id="estPagesVal">5 pages</strong></div>
+          <input class="est-range" id="estPages" type="range" min="1" max="20" value="5">
+        </div>
+
+        <div class="est-group">
+          <span class="est-label">3. Add-on capabilities</span>
+          <div class="est-addons">
+            <label class="est-chip"><input type="checkbox" value="6000" data-addon-name="Admin CMS"><span>Admin CMS</span></label>
+            <label class="est-chip"><input type="checkbox" value="12000" data-addon-name="Online Store"><span>Online Store</span></label>
+            <label class="est-chip"><input type="checkbox" value="4500" data-addon-name="SEO & Analytics"><span>SEO &amp; Analytics</span></label>
+            <label class="est-chip"><input type="checkbox" value="5000" data-addon-name="Booking / WhatsApp"><span>Booking / WhatsApp</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="est-right">
+        <div class="est-currency" role="group" aria-label="Currency">
+          <button type="button" class="is-active" data-est-cur="INR">₹ INR</button>
+          <button type="button" data-est-cur="USD">$ USD</button>
+        </div>
+        <span class="est-result-label">Estimated starting investment</span>
+        <div class="est-total" id="estTotal">₹12,000</div>
+        <p class="est-summary" id="estSummary">Starter Website · 5 pages</p>
+        <a class="btn btn--grad pricing-cta" id="estQuoteBtn" href="{{ url_for('contact') }}?service=Starter%20Website">
+          <span>Lock estimate &amp; request quote</span>
+          <span class="pricing-cta-arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="pricing-compare" id="compare-plans" data-reveal>
+      <div class="pricing-compare-head">
+        <p class="crew-overline">AT A GLANCE</p>
+        <h2>Compare packages</h2>
+      </div>
+      <div class="pricing-compare-scroll">
+        <table class="pricing-table">
+          <thead>
+            <tr>
+              <th>Package</th>
+              <th>Starting price</th>
+              <th>Pages</th>
+              <th>Delivery</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for plan in plans %}
+            <tr class="{% if plan.popular %}is-popular{% endif %}">
+              <td><strong>{{ plan.name }}</strong>{% if plan.popular %} <span class="pricing-mini-badge">Popular</span>{% endif %}</td>
+              <td class="pricing-table-price">{{ plan.price }}</td>
+              <td>{{ plan.pages or 'Custom' }}</td>
+              <td>{{ plan.delivery or 'Flexible' }}</td>
+              <td><a class="btn btn--ghost btn--sm" href="{{ url_for('contact') }}?service={{ plan.name|urlencode }}">Choose</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% if faqs %}
+<section class="section">
+  <div class="wrap">
+    <div class="faq-section-head" data-reveal>
+      <div>
+        <p class="crew-overline">FAQ</p>
+        <h2 class="title" style="text-align:left;margin-bottom:.4rem">Common questions</h2>
+      </div>
+      <a class="btn btn--ghost" href="{{ url_for('faq') }}">View all FAQs</a>
+    </div>
+    <div class="faq-list">
+      {% for faq in faqs %}
+      <details class="faq-item" data-reveal style="--stagger:{{ loop.index0 }}">
+        <summary>
+          <span class="faq-q-wrap"><span class="faq-num">{{ '%02d'|format(loop.index) }}</span><span class="faq-q-text">{{ faq.question }}</span></span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-ans"><div class="faq-ans-inner">{{ faq.answer }}</div></div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

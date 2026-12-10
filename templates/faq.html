@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Frequently Asked Questions — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Answers to common questions about NEXORA website design and development services.{% endblock %}
+{% block content %}
+<div class="faq-theme">
+<section class="phead faq-hero">
+  <div class="wrap">
+    <p class="crew-overline"><span class="crew-live" aria-hidden="true"></span> NEXORA / HELP &amp; ANSWERS</p>
+    <h1>Before we begin.</h1>
+    <p>Clear answers about websites, pricing, timelines, hosting and getting started.</p>
+    <div class="faq-topics" role="group" aria-label="Filter by topic">
+      <button type="button" class="faq-topic is-active" data-faq-topic="">All topics</button>
+      <button type="button" class="faq-topic" data-faq-topic="price cost quote budget">Pricing</button>
+      <button type="button" class="faq-topic" data-faq-topic="time week day long launch">Timeline</button>
+      <button type="button" class="faq-topic" data-faq-topic="domain host server ssl">Hosting</button>
+      <button type="button" class="faq-topic" data-faq-topic="support update change maintain">Support</button>
+    </div>
+  </div>
+</section>
+<section class="section faq-body">
+  <div class="wrap faq-page-list">
+    {% if faqs %}
+    <div class="faq-toolbar" data-reveal>
+      <label class="faq-search-box" for="faqSearch">
+        <span class="sr">Search questions</span>
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="faqSearch" type="search" placeholder="Search questions, pricing, timelines…" autocomplete="off">
+      </label>
+      <span class="faq-count" id="faqCount">{{ faqs|length }} question{{ 's' if faqs|length != 1 }}</span>
+    </div>
+    {% endif %}
+    <div id="faqContainer">
+      {% for faq in faqs %}
+      <details class="faq-item" data-reveal style="--stagger:{{ loop.index0 }}" {% if loop.first %}open{% endif %}>
+        <summary>
+          <span class="faq-q-wrap"><span class="faq-num">{{ '%02d'|format(loop.index) }}</span><span class="faq-q-text">{{ faq.question }}</span></span>
+          <span class="faq-icon" aria-hidden="true">+</span>
+        </summary>
+        <div class="faq-ans"><div class="faq-ans-inner">{{ faq.answer }}</div></div>
+      </details>
+      {% else %}
+      <p class="empty">FAQs will appear here once they are added in the admin panel.</p>
+      {% endfor %}
+    </div>
+    <p class="empty" id="faqEmpty" hidden>No matching questions found. Try another keyword or <a href="{{ url_for('contact') }}" style="text-decoration:underline;color:#fff">ask us directly</a>.</p>
+    <div class="faq-bottom-cta" data-reveal>
+      <div>
+        <p class="crew-overline">STILL CURIOUS?</p>
+        <h3>Have a specific requirement in mind?</h3>
+        <p>Tell us what you’re building and we’ll reply with a clear scope and estimate.</p>
+      </div>
+      <a class="btn btn--grad" href="{{ url_for('contact') }}">Ask Nexora →</a>
+    </div>
+  </div>
+</section>
+</div>
+{% endblock %}

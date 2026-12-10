@@ -1,0 +1,32 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ ent.label }}{% endblock %}
+{% block content %}
+<div class="top">
+  <div><h1>{{ ent.label }}</h1><p class="sub" id="adminTableCount" style="margin:0">{{ rows|length }} item{{ 's' if rows|length != 1 }}</p></div>
+  <div class="admin-actions">
+    {% if rows %}
+    <input class="admin-search" id="adminTableSearch" type="search" placeholder="Filter {{ ent.label|lower }}…" aria-label="Filter {{ ent.label }}">
+    {% endif %}
+    <a class="btn pri" href="{{ url_for('admin_edit', key=key) }}">{{ icon('plus-lg') }} Add {{ ent.one|lower }}</a>
+  </div>
+</div>
+<div class="card" style="padding:.4rem">
+<table id="adminTable"><thead><tr>{% if key in ('projects','posts','clients') %}<th></th>{% endif %}{% for c in ent.cols %}<th>{{ c|replace('_',' ') }}</th>{% endfor %}<th></th></tr></thead>
+<tbody>
+{% for r in rows %}<tr data-row>
+  {% if key in ('projects','posts','clients') %}<td>{% set im = r['cover'] if key != 'clients' else r['logo'] %}{% if im %}<img class="thumb" src="{{ im|img }}" alt="">{% endif %}</td>{% endif %}
+  {% for c in ent.cols %}<td>{% if loop.first %}<a href="{{ url_for('admin_edit', key=key, rid=r.id) }}"><b>{{ r[c] }}</b></a>{% if r['sample'] %} <span class="tag sample">sample</span>{% endif %}
+    {% elif key == 'pricing' and c == 'price' %}
+      <form class="admin-inline-price" method="post" action="{{ url_for('admin_quick_price', rid=r.id) }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <input type="text" name="price" value="{{ r[c] or '' }}" placeholder="e.g. ₹14,999" aria-label="Showcase price for {{ r['name'] }}" required>
+        <button class="btn sm pri" type="submit">Save</button>
+      </form>
+    {% elif c in ('featured','published','popular','active') %}<span class="tag {{ 'new' if r[c] else '' }}">{{ 'Yes' if r[c] else 'No' }}</span>{% else %}{{ r[c] or '—' }}{% endif %}</td>{% endfor %}
+  <td class="act">
+    {% if ent.public %}<a class="btn sm" href="{{ ent.public(r) }}" target="_blank">{{ icon('eye') }} View</a>{% endif %}
+    <a class="btn sm" href="{{ url_for('admin_edit', key=key, rid=r.id) }}">{{ icon('pencil') }} Edit</a>
+    <form method="post" action="{{ url_for('admin_delete', key=key, rid=r.id) }}" data-confirm="Delete this {{ ent.one|lower }}?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit" aria-label="Delete">{{ icon('trash') }}</button></form></td></tr>
+{% else %}<tr><td colspan="9" class="sub" style="padding:2rem">Nothing here yet — click “Add {{ ent.one|lower }}”.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

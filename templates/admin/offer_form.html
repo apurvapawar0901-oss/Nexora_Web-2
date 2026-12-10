@@ -1,0 +1,71 @@
+{% extends 'admin/base.html' %}
+{% block title %}{{ 'Edit' if offer else 'Create' }} Offer{% endblock %}
+{% block content %}
+<p class="sub"><a href="{{ url_for('admin_offers') }}">← Back to Offer Manager</a></p>
+<h1>{{ 'Edit' if offer else 'Create' }} Offer</h1>
+<form class="card" method="post" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <div class="grid2">
+    <label class="field"><span>Assign to Campaign *</span>
+      <select name="campaign_id" required>
+        {% for c in campaigns %}<option value="{{ c.id }}" {% if offer and offer.campaign_id == c.id %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="field"><span>Offer Type</span>
+      <select name="offer_type">
+        {% for val, lbl in [('discount','Discount Offer'),('fixed_package','Fixed-Price Package'),('bundle','Bundle Offer'),('custom_quote','Custom Quote Offer')] %}
+        <option value="{{ val }}" {% if offer and offer.offer_type == val %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="grid2">
+    <label class="field"><span>Offer Title *</span><input type="text" name="title" value="{{ offer.title if offer else '' }}" required></label>
+    <label class="field"><span>URL Slug (optional)</span><input type="text" name="slug" value="{{ offer.slug if offer else '' }}" placeholder="auto-generated-from-title"></label>
+  </div>
+  <label class="field"><span>Description</span><textarea name="description" rows="3">{{ offer.description if offer else '' }}</textarea></label>
+
+  <div class="grid2">
+    <label class="field"><span>Discount Type</span>
+      <select name="discount_type">
+        {% for val, lbl in [('percentage','Percentage (%)'),('fixed','Fixed Amount (₹)'),('none','No Discount')] %}
+        <option value="{{ val }}" {% if offer and offer.discount_type == val %}selected{% endif %}>{{ lbl }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field"><span>Discount Value</span><input type="number" step="0.01" min="0" name="discount_value" value="{{ offer.discount_value if offer else 0 }}"></label>
+    <label class="field"><span>Original Price (₹)</span><input type="number" step="0.01" min="0" name="original_price" value="{{ offer.original_price if offer and offer.original_price is not none else '' }}"></label>
+    <label class="field"><span>Discounted Price (₹, leave blank to auto-calculate)</span><input type="number" step="0.01" min="0" name="discounted_price" value="{{ offer.discounted_price if offer and offer.discounted_price is not none else '' }}"></label>
+  </div>
+  <label class="field check"><input type="checkbox" name="is_custom_quote" {% if offer and offer.is_custom_quote %}checked{% endif %}><span>Custom quote-based offer (hides numeric price)</span></label>
+
+  <div class="grid2">
+    <div class="field"><span>Promo Image</span>
+      <div class="imgbox">{% if offer and offer.promo_image %}<img src="{{ offer.promo_image|img }}" alt="">{% endif %}<input type="file" name="promo_image" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+    </div>
+    <div class="field"><span>Banner Image</span>
+      <div class="imgbox">{% if offer and offer.banner_image %}<img src="{{ offer.banner_image|img }}" alt="">{% endif %}<input type="file" name="banner_image" accept="image/png,image/jpeg,image/webp,image/gif"></div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <label class="field"><span>Special Benefits (one per line)</span><textarea name="benefits" rows="4">{{ offer.benefits if offer else '' }}</textarea></label>
+    <label class="field"><span>Free Bonus Services (one per line)</span><textarea name="bonus_services" rows="4">{{ offer.bonus_services if offer else '' }}</textarea></label>
+  </div>
+  <label class="field"><span>Terms &amp; Conditions</span><textarea name="terms" rows="2">{{ offer.terms if offer else '' }}</textarea></label>
+
+  <div class="grid2">
+    <label class="field"><span>CTA Button Text</span><input type="text" name="cta_text" value="{{ offer.cta_text if offer else 'Claim This Offer' }}"></label>
+    <label class="field"><span>Display Priority (lower = first)</span><input type="number" name="priority" value="{{ offer.priority if offer else 100 }}"></label>
+  </div>
+
+  <div style="display:flex;gap:1.2rem;flex-wrap:wrap;margin:.6rem 0 1.2rem">
+    <label class="field check" style="margin:0"><input type="checkbox" name="enable_whatsapp" {% if not offer or offer.enable_whatsapp %}checked{% endif %}><span>Enable WhatsApp Enquiry</span></label>
+    <label class="field check" style="margin:0"><input type="checkbox" name="enable_contact" {% if not offer or offer.enable_contact %}checked{% endif %}><span>Enable Contact Form Enquiry</span></label>
+    <label class="field check" style="margin:0"><input type="checkbox" name="enable_page" {% if not offer or offer.enable_page %}checked{% endif %}><span>Enable Dedicated Offer Page</span></label>
+    <label class="field check" style="margin:0"><input type="checkbox" name="active" {% if not offer or offer.active %}checked{% endif %}><span>Active / Visible</span></label>
+  </div>
+
+  <div style="display:flex;gap:.7rem"><button class="btn pri" type="submit">Save Offer</button><a class="btn" href="{{ url_for('admin_offers') }}">Cancel</a></div>
+</form>
+{% endblock %}

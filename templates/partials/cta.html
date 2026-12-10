@@ -1,0 +1,8 @@
+<section class="cta" style="background-image:url('{{ url_for('static', filename='img/work/band-contact.jpg') }}')" aria-labelledby="cta-h">
+  <h2 id="cta-h">{{ site.cta_title }}</h2>
+  {% if site.email %}<a class="mail" href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}
+  <div class="row">
+    <a class="btn" href="{{ url_for('contact') }}">Start a project</a>
+    {% if site.booking_link %}<a class="btn btn--ghost" href="{{ site.booking_link }}" target="_blank" rel="noopener">Book a free 15-minute call</a>{% endif %}
+  </div>
+</section>

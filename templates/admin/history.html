@@ -1,0 +1,46 @@
+{% extends 'admin/base.html' %}
+{% block title %}Change History &amp; Undo{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">AUDIT LOG &amp; ROLLBACK</span>
+    <h1>Change History &amp; Undo</h1>
+    <p class="sub" style="margin:0">Track Admin and AI changes, inspect before/after values, and restore previous versions.</p>
+  </div>
+</div>
+
+<div class="card" style="padding:.4rem">
+  <table>
+    <thead><tr><th>Time</th><th>Source</th><th>Action</th><th>Summary</th><th>Before / After</th><th></th></tr></thead>
+    <tbody>
+    {% for r in revisions %}
+      <tr>
+        <td style="white-space:nowrap;font-size:.82rem;color:var(--mut)">{{ r.created_at[:16] }}</td>
+        <td><span class="tag {{ 'new' if r.source=='ai' else '' }}">{{ r.source|upper }}</span></td>
+        <td>{{ r.entity_type }} · {{ r.action }}</td>
+        <td><b>{{ r.summary }}</b></td>
+        <td style="font-size:.78rem;color:var(--mut)">
+          <details><summary style="cursor:pointer">Compare</summary>
+            <div style="max-width:340px;overflow:auto"><b>Before:</b> <code>{{ r.before_json[:220] }}</code><br><b>After:</b> <code>{{ r.after_json[:220] }}</code></div>
+          </details>
+        </td>
+        <td class="act">
+          {% if r.undone %}
+            <span class="tag">Undone</span>
+          {% elif r.can_undo %}
+            <form method="post" action="{{ url_for('admin_history_undo', rid=r.id) }}" data-confirm="Restore previous state for this change?">
+              <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+              <button class="btn sm pri" type="submit">Undo / Restore</button>
+            </form>
+          {% else %}
+            <span class="tag">—</span>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="sub" style="padding:2rem">No tracked changes yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

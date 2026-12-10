@@ -1,0 +1,75 @@
+{% extends 'admin/base.html' %}
+{% block title %}AI Chatbot{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">CONVERSATIONAL ASSISTANT</span>
+    <h1>AI Chatbot Settings</h1>
+    <p class="sub" style="margin:0">Configure Nexora AI’s personality, knowledge base, quick suggestions, and provider.</p>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center">
+  <span style="font-weight:800;font-size:.85rem">Environment API Keys:</span>
+  <span class="tag {{ 'new' if key_status.gemini else '' }}">GEMINI_API_KEY: {{ 'Configured' if key_status.gemini else 'Not set' }}</span>
+  <span class="tag {{ 'new' if key_status.openai else '' }}">OPENAI_API_KEY: {{ 'Configured' if key_status.openai else 'Not set' }}</span>
+  <span class="tag {{ 'new' if key_status.groq else '' }}">GROQ_API_KEY: {{ 'Configured' if key_status.groq else 'Not set' }}</span>
+  <small style="color:var(--mut);margin-left:auto">Keys are read from server environment variables (<code>instance/.env</code>), never exposed to browsers.</small>
+</div>
+
+<form class="card" method="post">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+
+  <div class="group">
+    <h2>General &amp; Appearance</h2>
+    <label class="field check">
+      <input type="checkbox" name="enabled" {% if cfg.enabled_bool %}checked{% endif %}>
+      <span>Enable AI Chatbot on public website</span>
+    </label>
+    <div class="grid2">
+      <label class="field"><span>Assistant name</span><input type="text" name="name" value="{{ cfg.name }}" required></label>
+      <label class="field"><span>Welcome message</span><input type="text" name="welcome" value="{{ cfg.welcome }}" required></label>
+    </div>
+    <label class="field">
+      <span>Quick question suggestions (one per line)</span>
+      <textarea name="suggestions" rows="4">{{ cfg.suggestions }}</textarea>
+      <small>Shown as clickable starter chips when a visitor opens the chat.</small>
+    </label>
+  </div>
+
+  <div class="group">
+    <h2>Instructions &amp; Knowledge Base</h2>
+    <label class="field">
+      <span>System instructions</span>
+      <textarea name="system" rows="4">{{ cfg.system }}</textarea>
+      <small>Controls tone and reply length (default keeps replies short: 1–3 sentences).</small>
+    </label>
+    <label class="field">
+      <span>Extra knowledge base (optional)</span>
+      <textarea name="knowledge" rows="5" placeholder="Add any extra agency policies, offers, or details not already in Services, Pricing, Projects, Team, or FAQs…">{{ cfg.knowledge }}</textarea>
+      <small>Your database Services, Pricing, Projects, Team, Contact info, and FAQs are automatically included.</small>
+    </label>
+  </div>
+
+  <div class="group">
+    <h2>AI Provider &amp; Conversation Limits</h2>
+    <div class="grid2">
+      <label class="field"><span>AI Provider</span>
+        <select name="provider">
+          <option value="gemini" {% if cfg.provider == 'gemini' %}selected{% endif %}>Google Gemini (GEMINI_API_KEY)</option>
+          <option value="openai" {% if cfg.provider == 'openai' %}selected{% endif %}>OpenAI (OPENAI_API_KEY)</option>
+          <option value="groq" {% if cfg.provider == 'groq' %}selected{% endif %}>Groq (GROQ_API_KEY)</option>
+        </select>
+      </label>
+      <label class="field"><span>Model name</span><input type="text" name="model" value="{{ cfg.model }}" required><small>e.g. <code>gemini-3.5-flash-lite</code>, <code>gemini-3.8-flash</code>, <code>gpt-4o-mini</code></small></label>
+      <label class="field"><span>Max history turns remembered</span><input type="number" name="max_history" min="2" max="20" value="{{ cfg.max_history }}"></label>
+      <label class="field"><span>Max response tokens</span><input type="number" name="max_tokens" min="80" max="800" value="{{ cfg.max_tokens }}"><small>Lower = shorter, faster replies (180–260 recommended).</small></label>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:.75rem;flex-wrap:wrap;margin-top:1rem">
+    <button class="btn pri" type="submit">Save chatbot settings</button>
+    <button class="btn danger" type="submit" name="reset" value="1" onclick="return confirm('Reset chatbot settings to defaults?')">Reset defaults</button>
+  </div>
+</form>
+{% endblock %}

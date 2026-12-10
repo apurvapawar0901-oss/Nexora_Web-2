@@ -1,0 +1,16 @@
+{% extends 'admin/base.html' %}
+{% block title %}Message from {{ m.name }}{% endblock %}
+{% block content %}
+<p class="sub"><a href="{{ url_for('admin_messages') }}">← All messages</a></p>
+<div class="card">
+  <h1>{{ m.name }}</h1><p class="sub">{{ m.created_at }}</p>
+  <dl class="kv"><dt>E-mail</dt><dd>{% if m.email %}<a href="mailto:{{ m.email }}" style="text-decoration:underline">{{ m.email }}</a>{% else %}Not provided (helper enquiry){% endif %}</dd>
+    <dt>Phone</dt><dd>{{ m.phone or '—' }}</dd><dt>Service</dt><dd>{{ m.service or '—' }}</dd><dt>Budget</dt><dd>{{ m.budget or '—' }}</dd></dl>
+  <div class="msg-body">{{ m.message }}</div>
+  <div style="display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.6rem">
+    {% if m.email %}<a class="btn pri" href="mailto:{{ m.email }}?subject=Re: your enquiry to {{ SITE_NAME }}">Reply by e-mail</a>{% endif %}
+    {% if m.phone %}<a class="btn" href="https://wa.me/{{ m.phone|replace('+','')|replace(' ','')|replace('-','') }}" target="_blank" rel="noopener">{{ icon('whatsapp') }} WhatsApp</a>{% endif %}
+    <form method="post" action="{{ url_for('admin_message_delete', mid=m.id) }}" data-confirm="Delete this message?"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn danger" type="submit">{{ icon('trash') }} Delete</button></form>
+  </div>
+</div>
+{% endblock %}

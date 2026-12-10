@@ -1,0 +1,70 @@
+{% extends 'admin/base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">NEXORA STUDIO ADMIN</span>
+    <h1>Dashboard</h1>
+    <p class="sub" style="margin:0">Welcome back. Manage your content, leads, pricing and team in one place.</p>
+  </div>
+  <div class="admin-actions">
+    <a class="btn" href="{{ url_for('admin_campaigns') }}">{{ icon('star') }} Campaign Studio</a>
+    <a class="btn" href="{{ url_for('admin_offer_edit') }}">{{ icon('tag') }} New Offer</a>
+    <a class="btn" href="{{ url_for('admin_nexora_ai') }}">{{ icon('chat') }} NEXORA AI</a>
+    <a class="btn pri" href="{{ url_for('admin_edit', key='projects') }}">{{ icon('plus-lg') }} Add project</a>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:18px;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+  <div>
+    <span class="admin-kicker">ACTIVE CAMPAIGN STATUS</span>
+    <h2 style="margin:.15rem 0">{{ dash_campaign.name if dash_campaign else 'Normal NEXORA Mode' }}</h2>
+    <small style="color:var(--mut)">{{ dash_active_offers }} active offer{{ 's' if dash_active_offers != 1 }} across all campaigns · {{ 'Seasonal theme live' if dash_campaign else 'No seasonal campaign active' }}</small>
+  </div>
+  <div class="admin-actions">
+    <a class="btn sm" href="{{ url_for('admin_campaigns') }}">Manage Campaigns</a>
+    <a class="btn sm pri" href="{{ url_for('admin_offers') }}">Manage Offers</a>
+  </div>
+</div>
+
+{% if default_pw %}<div class="alert warn">You are still using the default password from <b>config.py</b>. <a href="{{ url_for('admin_security') }}">Change it now →</a></div>{% endif %}
+{% if placeholder %}<div class="alert warn">Your contact details still look like examples. <a href="{{ url_for('admin_settings') }}">Add your real e-mail, phone, WhatsApp and social links →</a></div>{% endif %}
+{% if samples %}<div class="alert warn" style="display:flex;gap:1rem;justify-content:space-between;align-items:center;flex-wrap:wrap">
+  <span>{{ samples }} sample item{{ 's' if samples != 1 }} (demo projects and posts) are still on your site. Replace them with your own work.</span>
+  <form method="post" action="{{ url_for('admin_clear_samples') }}" data-confirm="Delete ALL sample projects and posts? This cannot be undone."><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">Remove all sample content</button></form></div>{% endif %}
+
+<div class="cards">
+  <a class="card stat stat--accent" href="{{ url_for('admin_messages') }}"><div class="stat-head">{{ icon('inbox') }}<span>Unread messages</span></div><b data-countup>{{ unread }}</b></a>
+  <a class="card stat" href="{{ url_for('admin_feedback') }}"><div class="stat-head">{{ icon('chat') }}<span>Visitor feedback</span></div><b data-countup>{{ query_feedback }}</b></a>
+  <div class="card stat"><div class="stat-head">{{ icon('inbox') }}<span>Total messages</span></div><b data-countup>{{ total_messages }}</b></div>
+  <a class="card stat" href="{{ url_for('admin_list', key='projects') }}"><div class="stat-head">{{ icon('briefcase') }}<span>Projects</span></div><b data-countup>{{ counts.projects }}</b></a>
+  <a class="card stat" href="{{ url_for('admin_list', key='services') }}"><div class="stat-head">{{ icon('star') }}<span>Services</span></div><b data-countup>{{ counts.services }}</b></a>
+  <a class="card stat" href="{{ url_for('admin_list', key='team') }}"><div class="stat-head">{{ icon('people') }}<span>Team members</span></div><b data-countup>{{ counts.team }}</b></a>
+  <a class="card stat" href="{{ url_for('admin_list', key='pricing') }}"><div class="stat-head">{{ icon('tag') }}<span>Pricing packages</span></div><b data-countup>{{ counts.pricing }}</b></a>
+  <a class="card stat" href="{{ url_for('admin_list', key='faqs') }}"><div class="stat-head">{{ icon('chat') }}<span>FAQs</span></div><b data-countup>{{ counts.faqs }}</b></a>
+  <a class="card stat" href="{{ url_for('admin_list', key='posts') }}"><div class="stat-head">{{ icon('file-earmark-text') }}<span>Journal posts</span></div><b data-countup>{{ counts.posts }}</b></a>
+</div>
+
+<div class="grid2" style="gap:18px">
+  <div class="card">
+    <div class="top" style="margin-bottom:.6rem"><h3 style="font-size:1.35rem">Visits — last 7 days</h3><span class="tag">Peak: {{ peak }}</span></div>
+    <div class="bars">{% for d, v in series %}<div class="bar-col" title="{{ d }}: {{ v }} visits"><i style="height:{{ (v / peak * 100)|round|int }}px"></i><strong>{{ v }}</strong><span>{{ d }}</span></div>{% endfor %}</div>
+  </div>
+  <div class="card">
+    <h3 style="font-size:1.35rem;margin-bottom:.75rem">Most visited pages</h3>
+    {% for r in top %}<div class="top-page-row"><span>{{ r.path }}</span><b>{{ r.h }}</b></div>{% else %}<p class="sub">Visits will appear here.</p>{% endfor %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="top" style="margin-bottom:.6rem"><h3 style="font-size:1.35rem">Recent AI Activities</h3><a class="btn sm" href="{{ url_for('admin_history') }}">Full History</a></div>
+  <table>{% for a in recent_ai_dash %}<tr><td><b>{{ a.user_prompt[:65] }}</b></td><td><span class="tag {{ 'new' if a.status=='approved' else '' }}">{{ a.status }}</span></td><td>{{ a.created_at[:16] }}</td></tr>
+  {% else %}<tr><td class="sub">No AI actions yet. Open NEXORA AI to manage your site with natural language.</td></tr>{% endfor %}</table>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="top" style="margin-bottom:.6rem"><h3 style="font-size:1.35rem">Latest messages</h3><a class="btn sm" href="{{ url_for('admin_messages') }}">View all</a></div>
+  <table>{% for m in recent %}<tr class="{{ 'unread' if not m.is_read }}"><td><a href="{{ url_for('admin_message', mid=m.id) }}">{{ m.name }}</a> {% if not m.is_read %}<span class="tag new">new</span>{% endif %}</td><td>{{ m.service or '—' }}</td><td>{{ m.created_at[:16] }}</td><td class="act"><a class="btn sm" href="{{ url_for('admin_message', mid=m.id) }}">Open</a></td></tr>
+  {% else %}<tr><td class="sub">No messages yet. When someone uses your contact form, it appears here.</td></tr>{% endfor %}</table>
+</div>
+{% endblock %}

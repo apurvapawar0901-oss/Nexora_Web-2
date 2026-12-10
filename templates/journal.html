@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import post_card with context %}
+{% from 'partials/offer_components.html' import render_offer_strip %}
+{% block title %}Journal — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Notes on websites, branding and growth from {{ SITE_NAME }}.{% endblock %}
+{% block content %}
+<section class="phead"><div class="wrap"><h1>Journal</h1><p>Short, practical notes on websites, branding and growth.</p></div></section>
+{{ render_offer_strip() }}
+<section class="section"><div class="wrap">
+  {% if posts %}<div class="grid2">{% for p in posts %}{{ post_card(p) }}{% endfor %}</div>
+  {% else %}<p class="empty">No posts yet.</p>{% endif %}
+</div></section>
+{% endblock %}

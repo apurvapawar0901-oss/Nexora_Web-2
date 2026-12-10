@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import blob %}
+{% from 'partials/offer_components.html' import render_offer_strip %}
+{% block title %}About — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Meet {{ SITE_NAME }}: an independent web studio building websites, brands and growth for ambitious businesses.{% endblock %}
+{% block content %}
+<section class="phead">
+  <div class="wrap"><h1>About {{ SITE_NAME }}</h1><p>An independent studio for websites, branding and growth.</p></div>
+</section>
+{{ render_offer_strip() }}
+
+<section class="section">
+  <div class="wrap about">
+    <div>
+      <h2>Est. {{ site.founded_year }}</h2>
+      <p>{{ site.about_text }}</p>
+      {% if site.owner_name and site.owner_name != 'Your Name' %}<p style="margin-top:1rem">— {{ site.owner_name }}, founder</p>{% endif %}
+      <a class="btn" href="{{ url_for('contact') }}">Work with us</a>
+    </div>
+    <div class="cluster" aria-hidden="true">
+      {{ blob('puff','left:4%;top:8%;width:36%', 0.06, 'float') }}
+      {{ blob('squiggle','left:44%;top:6%;width:44%', 0.09, 'float b') }}
+      {{ blob('drop','left:10%;top:56%;width:30%', 0.05, 'float c') }}
+      {{ blob('star','left:56%;top:50%;width:36%', 0.08, 'float b') }}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0"><div class="wrap grid2">
+  <article class="card"><p class="crew-overline">OUR VISION</p><h2>{{ site.vision }}</h2></article>
+  <article class="card"><p class="crew-overline">OUR MISSION</p><h2>{{ site.mission }}</h2></article>
+</div></section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap mark-sec">
+    <div class="tilt" data-tilt aria-label="The NEXORA WEB logo">
+      <div class="tilt-in"><img src="{{ url_for('static', filename='img/logo/logo-full.jpg') }}" alt="NEXORA WEB logo — a gold letter N above the words Nexora Web, we build digital future" width="1600" height="1600" loading="lazy"></div>
+    </div>
+    <div class="prose">
+      <h2 class="title" style="text-align:left;font-size:clamp(2.2rem,4.6vw,3.6rem)">Why the N</h2>
+      <p>The N is cut from a single bar of gold and split by a clean diagonal — a line that always moves forward. It is how we like to work: precise, polished and heading somewhere.</p>
+      <p>Websites, branding and growth are the three things we do. Everything else supports them.</p>
+      <p style="opacity:.6;font-size:.9rem">Tip: move your cursor over the logo.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:0">
+  <div class="wrap">
+    <h2 class="title">How a project works</h2>
+    <ol class="steps">
+      <li><h3>Discover</h3><p>We learn about your business, your customers and what success looks like.</p></li>
+      <li><h3>Design</h3><p>Structure, look and feel — shared early so you can steer.</p></li>
+      <li><h3>Build</h3><p>Clean, fast, secure code, tested on real phones and browsers.</p></li>
+      <li><h3>Launch &amp; grow</h3><p>We go live together, then keep improving what the numbers show.</p></li>
+    </ol>
+  </div>
+</section>
+
+{% if clients %}
+<section class="band"><div class="wrap"><h2>Clients</h2>
+  <div class="clients">{% for c in clients %}<div class="client">{% if c.logo %}<img src="{{ c.logo|img }}" alt="{{ c.name }}">{% else %}<span class="mono" aria-hidden="true">{{ c.name[0] }}</span><span>{{ c.name }}</span>{% endif %}</div>{% endfor %}</div>
+</div></section>
+{% endif %}
+{% endblock %}

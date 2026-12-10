@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from 'partials/offer_blocks.html' import render_builder_section %}
+{% block title %}{{ page.title }} — {{ SITE_NAME }}{% endblock %}
+{% block desc %}{{ page.meta_description or (SITE_NAME ~ ' campaign page') }}{% endblock %}
+{% block content %}
+<section class="phead">
+  <div class="wrap">
+    <p class="crew-overline">{{ campaign.badge_text if campaign else SITE_NAME }}</p>
+    <h1>{{ page.title }}</h1>
+    {% if page.meta_description %}<p>{{ page.meta_description }}</p>{% endif %}
+  </div>
+</section>
+{% for sec in sections %}
+  {{ render_builder_section(sec) }}
+{% else %}
+  <section class="section"><div class="wrap"><p class="empty">No sections added to this page yet.</p></div></section>
+{% endfor %}
+{% endblock %}

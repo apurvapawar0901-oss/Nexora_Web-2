@@ -1,0 +1,12 @@
+{% extends 'admin/base.html' %}
+{% block title %}Password{% endblock %}
+{% block content %}
+<h1>Change password</h1><p class="sub">Use at least 8 characters. Your new password is stored securely (hashed), not as plain text.</p>
+<form class="card" method="post" style="max-width:480px">
+  <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+  <label class="field"><span>Current password</span><input type="password" name="old" required autocomplete="current-password"></label>
+  <label class="field"><span>New password</span><input type="password" name="new" required minlength="8" autocomplete="new-password"></label>
+  <label class="field"><span>New password again</span><input type="password" name="again" required minlength="8" autocomplete="new-password"></label>
+  <button class="btn pri" type="submit">Change password</button>
+</form>
+{% endblock %}

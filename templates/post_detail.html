@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import post_card with context %}
+{% block title %}{{ p.title }} — {{ SITE_NAME }}{% endblock %}
+{% block desc %}{{ p.excerpt }}{% endblock %}
+{% block content %}
+<section class="phead"><div class="wrap"><h1>{{ p.title }}</h1>
+  <div class="meta">{% if p.tag %}<span>{{ p.tag }}</span>{% endif %}<span>{{ p.created_at|pretty_date }}</span></div></div></section>
+<section class="section"><div class="wrap" style="max-width:820px">
+  {% if p.cover %}<div class="cover-xl" style="margin-top:0;margin-bottom:3rem"><img src="{{ p.cover|img }}" alt=""></div>{% endif %}
+  <div class="prose">{{ p.body|body }}</div>
+</div></section>
+{% if more %}<section class="section" style="padding-top:0"><div class="wrap"><h2 class="title">Keep reading</h2><div class="grid2 mt">{% for m in more %}{{ post_card(m) }}{% endfor %}</div></div></section>{% endif %}
+{% endblock %}

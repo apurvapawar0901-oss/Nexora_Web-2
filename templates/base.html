@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}{{ SITE_NAME }} — {{ TAGLINE }}{% endblock %}</title>
+<meta name="description" content="{% block desc %}{{ site.seo_description }}{% endblock %}">
+<meta name="theme-color" content="#000000">
+<meta property="og:site_name" content="{{ SITE_NAME }}">
+<meta property="og:title" content="{{ self.title() }}">
+<meta property="og:description" content="{{ self.desc() }}">
+<meta property="og:type" content="website">
+<meta property="og:image" content="{{ url_for('static', filename='img/logo/og-image.jpg', _external=True) }}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="{{ url_for('favicon') }}" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='img/logo/favicon-32.png') }}">
+<link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo/apple-touch-icon.png') }}">
+<link rel="manifest" href="{{ url_for('manifest') }}">
+<link rel="preload" href="{{ url_for('static', filename='fonts/fraunces.woff2') }}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v=14) }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/campaigns.css', v=6) }}">
+<script>document.documentElement.classList.add('js');try{if(sessionStorage.getItem('nx_boot'))document.documentElement.classList.add('booted')}catch(e){}</script>
+{% block head %}{% endblock %}
+</head>
+<body{% if active_campaign %} data-campaign="{{ active_campaign.edition }}" data-anim="{{ '1' if campaign_theme.animations_enabled else '0' }}" data-anim-speed="{{ campaign_theme.animation_speed or 'normal' }}" data-deco-preset="{{ campaign_theme.get('deco_preset', 'balanced') }}" data-deco-intensity="{{ (campaign_theme.decoration_intensity or 50) / 100 }}" data-bg-fx="{{ '1' if campaign_theme.get('bg_effects', 1) else '0' }}" data-header-fx="{{ '1' if campaign_theme.get('header_effects', 1) else '0' }}" data-hero-fx="{{ '1' if campaign_theme.get('hero_effects', 1) else '0' }}" data-card-fx="{{ '1' if campaign_theme.get('card_effects', 1) else '0' }}" data-footer-fx="{{ '1' if campaign_theme.get('footer_effects', 1) else '0' }}" style="--nx-primary:{{ campaign_theme.primary_color }};--nx-secondary:{{ campaign_theme.secondary_color }};--nx-bg-accent:{{ campaign_theme.bg_accent }};--nx-banner-bg:{{ campaign_theme.banner_bg }};--nx-banner-text:{{ campaign_theme.banner_text_color }};--nx-btn-bg:{{ campaign_theme.button_bg }};--nx-btn-text:{{ campaign_theme.button_text }};--nx-badge-bg:{{ campaign_theme.badge_bg }};--nx-badge-text:{{ campaign_theme.badge_text_color }};--nx-border:{{ campaign_theme.border_color }};--nx-glow:{{ (campaign_theme.glow_intensity or 55) / 100 }};--nx-deco:{{ (campaign_theme.decoration_intensity or 50) / 100 }}"{% endif %}>
+<a class="skip" href="#main">Skip to content</a>
+
+{% if request.endpoint == 'home' %}
+<div id="boot" aria-hidden="true">
+  <div class="boot-in">
+    <div class="boot-mark">
+      <img class="ghost" src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="">
+      <img class="fill" src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt="">
+    </div>
+    <img class="boot-word" src="{{ url_for('static', filename='img/logo/logo-wordmark.png') }}" alt="">
+  </div>
+</div>
+{% endif %}
+
+{% include 'partials/nav.html' %}
+{% include 'partials/campaign_banner.html' %}
+
+<main id="main">
+{% block content %}{% endblock %}
+</main>
+
+{% block cta %}{% include 'partials/cta.html' %}{% endblock %}
+{% include 'partials/footer.html' %}
+
+{% if wa %}<a class="fab wa" href="{{ wa_link('Hi NEXORA WEB, I would like to talk about a project.') }}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">{{ icon('whatsapp') }}</a>{% endif %}
+<a class="feedback-fab" href="{{ url_for('feedback_page') }}" aria-label="Share feedback about this website"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-5 4v-4.3a2.5 2.5 0 0 1-1-2.2z"/><path d="M8 8h8M8 11h5"/></svg><span>Feedback</span></a>
+<button class="fab top" id="toTop" type="button" aria-label="Back to top"><img src="{{ url_for('static', filename='img/logo/logo-mark.png') }}" alt=""></button>
+
+{% if chatbot_cfg.enabled_bool %}
+<section class="helper" id="nexoraHelper" aria-label="{{ chatbot_cfg.name }} website helper" data-lead-url="{{ url_for('chat_lead_post') }}" data-chat-url="{{ url_for('api_chat') }}" data-csrf="{{ csrf_token() }}" data-budgets='{{ lead_budgets|tojson }}' data-suggestions='{{ chatbot_cfg.suggestions_list|tojson }}' data-welcome="{{ chatbot_cfg.welcome }}">
+  <button class="helper-bot" id="helperBot" type="button" aria-label="Open {{ chatbot_cfg.name }}" aria-expanded="false" title="Move me or tap for help">
+    <span class="bot-face" aria-hidden="true"><i></i><i></i><b></b></span><span class="bot-label">{{ chatbot_cfg.name }}</span>
+  </button>
+  <div class="helper-panel" id="helperPanel" role="dialog" aria-labelledby="helperTitle" aria-modal="false" hidden>
+    <header class="helper-head"><span class="helper-avatar" aria-hidden="true">{{ chatbot_cfg.name[0]|upper }}</span><div><h2 id="helperTitle">{{ chatbot_cfg.name }}</h2><small>Ask about websites, pricing &amp; projects</small></div><div class="helper-head-actions"><button class="helper-reset" id="chatReset" type="button" aria-label="Start new conversation" title="New conversation">↺</button><button class="helper-close" id="helperClose" type="button" aria-label="Close helper">×</button></div></header>
+    <div class="helper-view" id="chatView">
+      <div class="chat-language"><label for="chatLanguage">Chat language</label><select id="chatLanguage"><option value="auto">Auto-detect / स्वतः / आपोआप</option><option value="en">English</option><option value="hi">हिन्दी</option><option value="mr">मराठी</option></select></div>
+      <div class="chat-log" id="chatLog" role="log" aria-live="polite"><p class="chat-bubble bot-reply" id="chatWelcome">{{ chatbot_cfg.welcome }}</p><div class="chat-choices" id="chatWelcomeChoices"><button type="button" data-chat-action="lead">Get a quote</button>{% for sq in chatbot_cfg.suggestions_list %}<button type="button" data-chat-action="ask" data-value="{{ sq }}">{{ sq }}</button>{% endfor %}</div></div>
+      <form class="chat-form" id="chatForm"><label class="sr" for="chatInput">Ask Nexora a question</label><input id="chatInput" maxlength="600" placeholder="Ask anything about Nexora…" autocomplete="off"><button type="button" class="voice-btn" id="voiceInput" aria-label="Speak your question" title="Speak">🎙</button><button type="submit" id="chatSend" aria-label="Send message">↑</button></form>
+      <div class="chat-tools"><button type="button" id="speakReply" aria-pressed="false">🔊 Read replies</button></div>
+      <p class="voice-note" id="voiceNote" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<script src="{{ url_for('static', filename='js/main.js', v=9) }}" defer></script>
+{% if active_campaign or has_countdown %}<script src="{{ url_for('static', filename='js/campaigns.js', v=3) }}" defer></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

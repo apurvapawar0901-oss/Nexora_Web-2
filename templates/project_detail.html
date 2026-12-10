@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}{{ p.title }} — {{ SITE_NAME }}{% endblock %}
+{% block desc %}{{ p.summary }}{% endblock %}
+{% block content %}
+<section class="phead"><div class="wrap"><h1>{{ p.title }}</h1><p>{{ p.summary }}</p>
+  <div class="meta">{% if p.sample %}<span>Concept project · sample work</span>{% endif %}{% if p.category %}<span>{{ p.category }}</span>{% endif %}{% if p.year %}<span>{{ p.year }}</span>{% endif %}</div></div></section>
+<section class="wrap" style="padding-bottom:clamp(40px,6vw,90px)">
+  {% if p.cover %}<div class="cover-xl"><img src="{{ p.cover|img }}" alt="{{ p.title }} — {{ p.category }} project"></div>{% endif %}
+</section>
+<section class="section" style="padding-top:0"><div class="wrap detail">
+  <div class="prose">{{ p.body|body }}</div>
+  <aside><dl class="facts">
+    {% if p.client and not p.sample %}<div><dt>Client</dt><dd>{{ p.client }}</dd></div>{% endif %}
+    {% if p.category %}<div><dt>Category</dt><dd>{{ p.category }}</dd></div>{% endif %}
+    {% if p.year %}<div><dt>Year</dt><dd>{{ p.year }}</dd></div>{% endif %}
+  </dl>
+  {% if p.link %}<a class="btn btn--ghost" style="margin-top:1.6rem" href="{{ p.link }}" target="_blank" rel="noopener">Visit website {{ icon('arrow-up-right') }}</a>{% endif %}
+  </aside>
+</div></section>
+{% if nxt and nxt.id != p.id %}
+<a class="bandimg dim" href="{{ url_for('project_detail', slug=nxt.slug) }}" aria-label="Next project: {{ nxt.title }}">
+  <span class="bandimg-bg" data-parallax style="background-image:url('{{ nxt.cover|img if nxt.cover else url_for('static', filename='img/work/band-showcase.jpg') }}')"></span>
+  <span class="wrap pager"><small>Next project</small><h3>{{ nxt.title }}</h3></span>
+</a>
+{% endif %}
+{% endblock %}

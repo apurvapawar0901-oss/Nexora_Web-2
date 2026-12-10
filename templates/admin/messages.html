@@ -1,0 +1,13 @@
+{% extends 'admin/base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Messages</h1><p class="sub" style="margin:0">Everything sent through your contact form.</p></div>
+  {% if rows %}<a class="btn" href="{{ url_for('admin_messages_csv') }}">{{ icon('download') }} Export CSV</a>{% endif %}</div>
+<div class="card" style="padding:.4rem">
+<table><thead><tr><th>Name</th><th>E-mail</th><th>Service</th><th>Received</th><th></th></tr></thead>
+{% for m in rows %}<tr class="{{ 'unread' if not m.is_read }}">
+  <td><a href="{{ url_for('admin_message', mid=m.id) }}">{{ m.name }}</a> {% if not m.is_read %}<span class="tag new">new</span>{% endif %}</td>
+  <td>{{ m.email }}</td><td>{{ m.service or '—' }}</td><td>{{ m.created_at[:16] }}</td>
+  <td class="act"><a class="btn sm" href="{{ url_for('admin_message', mid=m.id) }}">{{ icon('eye') }} Open</a></td></tr>
+{% else %}<tr><td colspan="5" class="sub" style="padding:2rem">No messages yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

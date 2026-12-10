@@ -1,0 +1,22 @@
+# Local environments and caches
+venv/
+.venv/
+.venv-local/
+__pycache__/
+*.py[cod]
+
+# Secrets and local production data
+instance/.env
+instance/secret.key
+instance/*.db
+instance/backups/
+.env
+.env.*
+!.env.example
+
+# Vercel local metadata
+.vercel/
+
+# Uploaded media is migrated to persistent object storage
+static/uploads/*
+!static/uploads/.gitkeep

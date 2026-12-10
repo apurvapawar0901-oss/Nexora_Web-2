@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}Our Team — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Meet the four people behind NEXORA WEB and the roles they bring to each project.{% endblock %}
+{% block content %}
+<div class="team-page team-page--signal">
+  <section class="crew-hero" aria-labelledby="crew-title">
+    <div class="team-wrap crew-hero-grid">
+      <div class="crew-copy">
+        <p class="crew-kicker"><span class="crew-live" aria-hidden="true"></span> NEXORA / TEAM SIGNAL <span class="crew-count">04 MEMBERS · 01 CREW</span></p>
+        <h1 id="crew-title">Four minds.<br><em>One build.</em></h1>
+        <p class="crew-intro">Meet the people bringing the ideas, interface, infrastructure and backend together. Every role is part of the process—and the people behind it are right here.</p>
+        <a class="crew-cta" href="{{ url_for('contact') }}">Start a conversation <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="crew-map" aria-hidden="true">
+        <div class="crew-map-orbit crew-map-orbit--outer"></div>
+        <div class="crew-map-orbit crew-map-orbit--inner"></div>
+        <div class="crew-map-center">N</div>
+        <div class="crew-node crew-node--apurva" data-crew-node="0">AP</div>
+        <div class="crew-node crew-node--pratik" data-crew-node="1">PP</div>
+        <div class="crew-node crew-node--vedant" data-crew-node="2">VG</div>
+        <div class="crew-node crew-node--prathmesh" data-crew-node="3">PR</div>
+        <span class="crew-map-label">IDEAS → INTERNET</span>
+      </div>
+    </div>
+    <div class="crew-ticker" aria-hidden="true"><div class="crew-ticker-track"><span>DESIGN</span><b>✳</b><span>BACKEND</span><b>✳</b><span>HOSTING</span><b>✳</b><span>CLIENT CARE</span><b>✳</b><span>DMS</span><b>✳</b><span>DESIGN</span><b>✳</b><span>BACKEND</span><b>✳</b><span>HOSTING</span><b>✳</b><span>CLIENT CARE</span><b>✳</b><span>DMS</span><b>✳</b></div></div>
+  </section>
+
+  <section class="crew-roster" aria-labelledby="crew-roster-title">
+    <div class="team-wrap">
+      <div class="crew-section-head">
+        <div><p class="crew-overline">THE PEOPLE BEHIND THE WORK</p><h2 id="crew-roster-title">Meet your crew<span>.</span></h2></div>
+        <div class="crew-head-actions">
+          <p>Four real people, each with a clear part to play. Hover or tap any card to flip it.</p>
+          <button type="button" class="crew-flip-all" id="flipAllTeam" aria-pressed="false">Flip all cards ↻</button>
+        </div>
+      </div>
+      <div class="crew-grid">
+        {% set glow_colors = ['#a855f7', '#ff795f', '#e8c56b', '#6ebdff'] %}
+        {% for member in team %}
+        {% set initials = (member.name.split()[0][0] ~ (member.name.split()[1][0] if member.name.split()|length > 1 else ''))|upper %}
+        <article class="crew-card crew-card--flip" tabindex="0" aria-label="{{ member.name }} profile" data-reveal style="--stagger:{{ loop.index0 }};--card-glow:{{ glow_colors[loop.index0 % 4] }}" data-member-idx="{{ loop.index0 }}" data-tilt-card>
+          <div class="crew-card-inner">
+            <div class="crew-card-face crew-card-front">
+              <div class="crew-card-top"><span>{{ '%02d'|format(loop.index) }} / TEAM</span><span class="crew-card-spark" aria-hidden="true">✳</span></div>
+              {% if member.photo %}<img class="crew-photo" src="{{ member.photo|img }}" alt="{{ member.name }}" loading="lazy">{% else %}<div class="crew-monogram" aria-hidden="true">{{ initials }}</div>{% endif %}
+              <h3>{{ member.name }}</h3>
+              <p class="crew-title">{{ member.position }}</p>
+              <p class="crew-short">{{ member.short_intro }}</p>
+              <span class="crew-card-line" aria-hidden="true"></span>
+              <span class="crew-view-profile">View profile ↗</span>
+            </div>
+            <div class="crew-card-face crew-card-back">
+              <h3>{{ member.name }}</h3>
+              <p class="crew-title">{{ member.position }}</p>
+              {% if member.biography %}<p>{{ member.biography }}</p>{% endif %}
+              {% if member.skills %}
+              <ul class="crew-tags">{% for skill in member.skills.split(',') if skill.strip() %}<li>{{ skill|trim }}</li>{% endfor %}</ul>
+              {% endif %}
+              <div class="crew-socials" aria-label="{{ member.name }} social links">
+                {% if member.instagram %}<a href="{{ member.instagram }}" target="_blank" rel="noopener" aria-label="Instagram">IG</a>{% endif %}
+                {% if member.linkedin %}<a href="{{ member.linkedin }}" target="_blank" rel="noopener" aria-label="LinkedIn">IN</a>{% endif %}
+                {% if member.github %}<a href="{{ member.github }}" target="_blank" rel="noopener" aria-label="GitHub">GH</a>{% endif %}
+                {% if member.portfolio %}<a href="{{ member.portfolio }}" target="_blank" rel="noopener" aria-label="Portfolio">WEB</a>{% endif %}
+                {% if member.other_social %}<a href="{{ member.other_social }}" target="_blank" rel="noopener" aria-label="Social profile">LINK</a>{% endif %}
+              </div>
+            </div>
+          </div>
+        </article>
+        {% else %}
+        <p class="empty">Team profiles will appear here once they are added in the admin panel.</p>
+        {% endfor %}
+      </div>
+      <p class="crew-footnote"><span aria-hidden="true">✳</span> Different strengths, shared ownership—from first brief to final build.</p>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import pcard %}
+{% from 'partials/offer_components.html' import render_offer_strip %}
+{% block title %}Work — {{ SITE_NAME }}{% endblock %}
+{% block desc %}Selected websites, brands and growth projects by {{ SITE_NAME }}.{% endblock %}
+{% block content %}
+<section class="phead"><div class="wrap"><h1>Creative Showcase</h1><p>Selected websites, brands and growth projects.</p>
+  {% if cats %}<nav class="chips" aria-label="Filter projects">
+    <a class="chip" href="{{ url_for('work') }}" data-filter="" {% if not active %}aria-current="true"{% endif %}>All</a>
+    {% for c in cats %}<a class="chip" href="{{ url_for('work', cat=c) }}" data-filter="{{ c }}" {% if active == c %}aria-current="true"{% endif %}>{{ c }}</a>{% endfor %}
+  </nav>{% endif %}
+</div></section>
+{{ render_offer_strip() }}
+<section class="section"><div class="wrap">
+  {% if projects %}<div class="grid2" id="grid">{% for p in projects %}<div data-cat="{{ p.category }}">{{ pcard(p, 'wide') }}</div>{% endfor %}</div>
+  {% else %}<p class="empty">No projects here yet.</p>{% endif %}
+</div></section>
+{% endblock %}

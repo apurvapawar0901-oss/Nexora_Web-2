@@ -1,0 +1,119 @@
+{% extends 'admin/base.html' %}
+{% block title %}NEXORA AI — Website Manager{% endblock %}
+{% block content %}
+<div class="top">
+  <div>
+    <span class="admin-kicker">ADMIN-ONLY AI WORKSPACE</span>
+    <h1>NEXORA AI — Your Website Manager</h1>
+    <p class="sub" style="margin:0">Give instructions in English, Hindi, or Hinglish. Every AI change is previewed for your approval first.</p>
+  </div>
+  <div class="admin-actions">
+    <span class="tag {{ 'new' if ai_status.configured else 'sample' }}">
+      {{ ai_status.provider|upper }} · {{ ai_status.model }} ({{ 'Ready' if ai_status.configured else ai_status.env_name ~ ' Missing' }})
+    </span>
+    <a class="btn sm" href="{{ url_for('admin_history') }}">Change History &amp; Undo</a>
+  </div>
+</div>
+
+{% if not ai_status.configured %}
+<div class="alert warn">
+  AI provider <b>{{ ai_status.provider }}</b> is not configured yet. Set <code>{{ ai_status.env_name }}</code> in your server environment (<code>instance/.env</code>) to enable NEXORA AI.
+</div>
+{% endif %}
+
+<div class="grid2" style="grid-template-columns:1.05fr .95fr;gap:18px;align-items:start">
+  <div class="card" style="display:flex;flex-direction:column;gap:1rem">
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap" id="aiModes" role="group" aria-label="AI Modes">
+      {% for m_id, m_lbl in [('chat','AI Chat'),('design','Design Assistant'),('campaign','Campaign Assistant'),('offer','Offer Assistant'),('content','Content Assistant'),('builder','Page Builder Assistant')] %}
+      <button type="button" class="btn sm {{ 'pri' if loop.first else '' }}" data-ai-mode="{{ m_id }}">{{ m_lbl }}</button>
+      {% endfor %}
+    </div>
+
+    <div id="aiFeed" style="display:grid;gap:.75rem;max-height:420px;overflow:auto;padding-right:4px">
+      <div style="padding:.85rem 1rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)">
+        <strong>NEXORA AI:</strong> Namaste! Tell me what to update in English, Hindi, or Hinglish — e.g. <em>“Diwali offer mein 40% discount kar do”</em> or <em>“Christmas theme ka background thoda blue kar do”</em>.
+      </div>
+      {% for item in recent_ai|reverse %}
+      <div style="padding:.75rem 1rem;border-radius:14px;background:rgba(112,32,203,.16);border:1px solid rgba(112,32,203,.35);justify-self:end;max-width:88%">
+        <small style="color:var(--gold);display:block">{{ item.mode|upper }} · {{ item.created_at[:16] }}</small>
+        {{ item.user_prompt }}
+      </div>
+      <div style="padding:.75rem 1rem;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line);max-width:92%">
+        {{ item.ai_reply }} <span class="tag {{ 'new' if item.status=='approved' else '' }}">{{ item.status }}</span>
+      </div>
+      {% endfor %}
+    </div>
+
+    <form id="aiForm" style="display:grid;gap:.65rem">
+      <input type="hidden" id="aiCsrf" value="{{ csrf_token() }}">
+      <textarea id="aiPrompt" rows="3" placeholder="e.g. Diwali offer mein 40% discount kar do / Change the New Year banner headline…" required style="background:#0b0b12;border:1px solid var(--line);border-radius:14px;padding:.75rem .9rem"></textarea>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap">
+        <span id="aiThinking" style="display:none;color:var(--gold);font-weight:700">NEXORA AI is analyzing &amp; preparing preview…</span>
+        <button class="btn pri" id="aiSendBtn" type="submit">Prepare Changes →</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card" id="aiPreviewPanel">
+    <h2 style="margin-bottom:.6rem">Action Preview &amp; Approval</h2>
+    <p class="sub" style="margin-bottom:1rem">Proposed changes appear here before anything is written to the database.</p>
+    <div id="aiProposals">
+      {% for item in pending_ai %}
+      <div class="card" style="margin-bottom:1rem;background:rgba(255,255,255,.03)" data-proposal="{{ item.id }}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+          <strong>Proposal #{{ item.id }}</strong>
+          <span class="tag sample">Pending Approval</span>
+        </div>
+        <p style="margin-bottom:.75rem;color:var(--mut)">{{ item.ai_reply }}</p>
+        {% for act in item.actions %}
+        <div style="padding:.65rem .8rem;border-radius:10px;border:1px solid var(--line);margin-bottom:.55rem;font-size:.86rem">
+          <div><b>{{ act.summary }}</b></div>
+          <div style="color:var(--mut)">Current: <code>{{ act.current_value }}</code></div>
+          <div style="color:var(--gold)">Proposed: <code>{{ act.proposed_value }}</code></div>
+          <div style="color:var(--mut);font-size:.78rem">Campaign: {{ act.affected_campaign }} · Pages: {{ act.affected_pages }}</div>
+        </div>
+        {% else %}<p class="sub">No database edits proposed.</p>{% endfor %}
+        <div style="display:flex;gap:.5rem;margin-top:.75rem;flex-wrap:wrap">
+          <form method="post" action="{{ url_for('admin_ai_approve', hid=item.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm pri" type="submit">Approve &amp; Apply</button></form>
+          <form method="post" action="{{ url_for('admin_ai_reject', hid=item.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm danger" type="submit">Reject</button></form>
+          <a class="btn sm" href="{{ url_for('home') }}" target="_blank">{{ icon('eye') }} Preview Site</a>
+        </div>
+      </div>
+      {% else %}
+      <p class="sub">No pending proposals. Send an instruction on the left to preview changes.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var mode='chat', modeBtns=document.querySelectorAll('[data-ai-mode]');
+  modeBtns.forEach(function(b){
+    b.addEventListener('click',function(){
+      mode=b.dataset.aiMode;
+      modeBtns.forEach(function(x){x.classList.toggle('pri',x===b);});
+    });
+  });
+  var form=document.getElementById('aiForm'), promptEl=document.getElementById('aiPrompt');
+  var thinking=document.getElementById('aiThinking'), sendBtn=document.getElementById('aiSendBtn');
+  if(form){
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var txt=promptEl.value.trim(); if(!txt)return;
+      thinking.style.display='inline'; sendBtn.disabled=true;
+      fetch("{{ url_for('admin_ai_propose') }}",{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json','X-CSRF-Token':document.getElementById('aiCsrf').value},
+        body:JSON.stringify({prompt:txt, mode:mode})
+      }).then(function(r){return r.json().then(function(j){return {ok:r.ok,j:j};});})
+      .then(function(res){
+        thinking.style.display='none'; sendBtn.disabled=false;
+        if(!res.ok||!res.j.ok){alert((res.j&&res.j.message)||'AI request failed.');return;}
+        window.location.reload();
+      }).catch(function(){thinking.style.display='none'; sendBtn.disabled=false; alert('Network error.');});
+    });
+  }
+})();
+</script>
+{% endblock %}

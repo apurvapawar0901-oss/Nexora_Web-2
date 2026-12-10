@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% from 'partials/macros.html' import pcard %}
+{% block title %}{{ s.title }} — {{ SITE_NAME }}{% endblock %}
+{% block desc %}{{ s.summary or s.tagline }}{% endblock %}
+{% block content %}
+<section class="phead"><div class="wrap"><h1>{{ s.title }}</h1><p>{{ s.tagline }}</p>
+  <div class="chips"><a class="chip" href="{{ url_for('contact', service=s.title) }}" style="background:#fff;color:#000">Ask about this service</a></div></div></section>
+<section class="section"><div class="wrap detail">
+  <div class="prose">{{ s.body|body }}</div>
+  <aside>
+    <h3 style="font-size:1.6rem;margin-bottom:.8rem">What’s included</h3>
+    <ul class="checks">{% for f in s.features|lines %}<li>{{ icon('check2-circle') }}<span>{{ f }}</span></li>{% endfor %}</ul>
+    <h3 style="font-size:1.6rem;margin:2.4rem 0 .8rem">More services</h3>
+    <ul class="checks">{% for o in others %}<li>{{ icon('arrow-right') }}<a href="{{ url_for('service_detail', slug=o.slug) }}">{{ o.title }}</a></li>{% endfor %}</ul>
+  </aside>
+</div></section>
+{% if related %}
+<section class="section" style="padding-top:0"><div class="wrap"><h2 class="title">Recent work</h2>
+  <div class="grid3 mt">{% for p in related %}{{ pcard(p, 'tall') }}{% endfor %}</div></div></section>
+{% endif %}
+{% endblock %}
